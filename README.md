@@ -8,10 +8,14 @@ Run locally: open `index.html` in a browser, or `docker build -t gnar . && docke
 
 ## Controls
 
-- Touch: left thumb steers (up = faster, down = brake). Right thumb flicks the on-screen skateboard: tap to ollie, flick in 8 directions for flip tricks. Start the flick on the nose for nollies; keep the flick going past the board (or flick hard) for doubles.
-- Hold the board pad: in the air that's a grab (nose, tail, toe side = Indy, heel side = Melon); on the ground it's a manual (start on the nose for a nose manual). Slide your finger up/down to balance a manual; steer to balance a grind. Landing while holding links straight into a manual, so the combo keeps going.
+- Touch: left thumb steers (up = faster, down = brake). Right thumb flicks the on-screen skateboard: tap to ollie, flick in 8 directions for flip tricks.
+- Where the flick starts picks the trick family. Tail half (or off the board): street flips (kickflip, heelflip, tre, laser, impossible, varials, shove-its). Middle: tech (inward heel, hardflip, 360 hardflip, bigspins, gazelles, dolphin, FS shove-its, sex change). Nose: old school (boneless, fastplant, no comply, caveman, casper, pressure, hospital, ghetto bird, body varials, ollie north/south). Keep the flick going further for the double and triple versions. The pad labels switch to the row under your thumb.
+- Stance button toggles nollie. Rolling backwards is fakie; nollie while fakie is switch. Flips on the way down count as late. Spins out of fakie are cabs.
+- While grinding, flicks switch the grind or slide; the row picks the set (middle: 50-50, boardslide, lipslide, darkslide; tail: 5-0, smith, feeble, tailslide, bluntslide, willy, salad, suski; nose: nosegrind, crooked, overcrook, noseslide, nosebluntslide).
+- Hold the board pad: in the air it's a grab, on the ground a manual, and at the top of a ramp a lip trick. The spot you hold picks which one (8 spots: nose, tail, and front/middle/back on the toe and heel sides). Slide a held grab to tweak it (mute to japan, indy to airwalk, method, judo, madonna, benihana, rocket and more). Slide up/down to balance a manual; steer to balance a grind. Landing while holding links straight into a manual.
+- The Tricks button lists every trick and how to do it.
 - Mouse: drag on the skateboard pad the same way.
-- Keyboard: arrows steer, Space ollies, Z X C V A S D F flick tricks (hold Shift for doubles). Hold Q to grab or manual (Shift+Q for nose), Up/Down to balance a manual.
+- Keyboard: arrows steer, Space ollies, Z X C V A S D F flick tricks, 1 2 3 pick street/tech/old school, Shift for doubles, N toggles nollie. Hold Q to grab, manual or stall (Shift+Q for nose), Up/Down to balance a manual.
 
 ## Scoring
 

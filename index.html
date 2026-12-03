@@ -36,12 +36,28 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 #deck .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 12px/1 Rubik,sans-serif;color:#fff;background:rgba(42,26,31,.5);padding:5px 7px;border-radius:999px;transition:opacity .4s,background .15s}
 #deck .lb:empty{display:none}
 #deck .lb.hit{background:var(--coral)}
+#deck .row{position:absolute;left:0;right:0;border-radius:30px;transition:background .15s}
+#deck[data-row=nose] .row.nose,#deck[data-row=mid] .row.mid{background:rgba(255,210,63,.16)}
+#deck .row.nose{top:0;height:36%}#deck .row.mid{top:36%;height:28%;border-radius:0;border-top:1px dashed rgba(255,255,255,.25);border-bottom:1px dashed rgba(255,255,255,.25)}
 #deck.learned .lb{opacity:.45}
 #fdot{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,210,63,.35);pointer-events:none;opacity:0;transition:opacity .15s}
 .btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));height:40px;min-width:40px;padding:0 12px;border:0;border-radius:20px;background:rgba(42,26,31,.45);color:#fff;font:700 13px Rubik,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
 .btn:active{background:var(--coral)}
 .btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #goals{right:calc(112px + env(safe-area-inset-right,0px))}
+#tricks{right:calc(214px + env(safe-area-inset-right,0px))}
+#stance{right:calc(298px + env(safe-area-inset-right,0px))}
+#stance::before{content:'Stance';font-weight:500;opacity:.7}
+#stance.on{background:var(--coral)}
+#tpanel{position:fixed;inset:calc(58px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 12px calc(12px + env(safe-area-inset-left,0px));overflow:auto;background:rgba(42,26,31,.92);border-radius:14px;padding:12px 16px;font:500 13px/1.35 Rubik,sans-serif;color:#fff;z-index:6;columns:15em;column-gap:22px}
+#tpanel h2{margin:0 0 6px;font:400 15px Bungee,Rubik,sans-serif;color:var(--sun);break-after:avoid}
+#tpanel section{break-inside:avoid;margin-bottom:12px}
+#tpanel p{margin:0 0 6px;color:rgba(255,255,255,.7)}
+#tpanel table{border-collapse:collapse;width:100%}
+#tpanel td{padding:2px 6px 2px 0;vertical-align:top}
+#tpanel td:first-child{color:var(--sun);font-weight:700;white-space:nowrap;width:1%}
+#tpanel td small{color:rgba(255,255,255,.6);font-size:12px}
+#tpanel .x{position:sticky;top:0;float:right;column-span:all;background:var(--coral);border:0;border-radius:999px;color:#fff;font:700 13px Rubik,sans-serif;padding:6px 12px}
 #gpanel{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:min(300px,calc(100vw - 32px));max-height:calc(100% - 80px);overflow:auto;background:rgba(42,26,31,.88);border-radius:14px;padding:12px 14px;font:500 14px/1.35 Rubik,sans-serif;color:#fff;z-index:5}
 #gpanel h2{margin:0 0 8px;font:400 16px Bungee,Rubik,sans-serif;color:var(--sun)}
 #gpanel li{list-style:none;display:flex;gap:8px;padding:4px 0}
@@ -85,11 +101,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 <div class="hud" id="combo"></div>
 <div class="hud" id="pop"></div>
 <div class="hud" id="stick"><span style="top:6px">faster</span><span style="bottom:6px">brake</span><span style="left:8px">◀</span><span style="right:8px">▶</span><div id="knob"></div></div>
-<div class="hud" id="deck"><div class="bd"><div class="face grip"><i style="top:12px">nose</i><span class="bolt" style="top:26%"></span><span class="bolt" style="top:72%"></span><i style="bottom:12px">tail</i></div><div class="face art"></div></div><div class="hint" id="hint"></div></div>
+<div class="hud" id="deck"><div class="bd"><div class="face grip"><span class="row nose"></span><span class="row mid"></span><i style="top:12px">old school</i><span class="bolt" style="top:26%"></span><i style="top:46%">tech</i><span class="bolt" style="top:72%"></span><i style="bottom:12px">street</i></div><div class="face art"></div></div><div class="hint" id="hint"></div></div>
 <div id="fdot"></div>
 <button class="btn" id="reset" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
 <button class="btn" id="snd"></button>
 <button class="btn" id="goals" aria-expanded="false">Goals 0/10</button>
+<button class="btn" id="tricks" aria-expanded="false">Tricks</button>
+<button class="btn" id="stance">Regular</button>
+<div id="tpanel" hidden></div>
 <div id="gpanel" hidden><h2>Goals</h2><ul id="glist"></ul></div>
 <div class="hud" id="toast"></div>
 <div id="bal"><b></b><i></i></div>
@@ -98,11 +117,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
   <h1>Gnar Shredz</h1>
   <ul>
     <li><b>Left thumb:</b> drag to steer. Up goes faster, down brakes.</li>
-    <li><b>Flick the board:</b> tap it to ollie, flick it to flip. Start on the nose for nollies, flick hard for doubles.</li>
+    <li><b>Flick the board:</b> tap it to ollie, flick it to flip. Where you start picks the family: tail for street flips, middle for tech, nose for old school. Flick further for doubles and triples.</li>
+    <li><b>Stance:</b> the Stance button switches nollie on and off. Rolling backwards makes it fakie or switch.</li>
     <li><b>Grind:</b> ollie onto a rail, ledge or coping. Flick to switch grinds, tap to pop off.</li>
     <li><b>Half pipes:</b> roll in ahead of you, hold up to pump, and ride up the wall to launch an air.</li>
     <li><b>In the air:</b> steer to spin 180s and 360s. Land straight or bail.</li>
-    <li><b>Hold the board:</b> grab in the air (nose, tail, toe or heel side), manual on the ground to keep a combo going.</li>
+    <li><b>Hold the board:</b> grab in the air, manual on the ground, stall at the top of a ramp. Where you hold picks the trick, and sliding a grab tweaks it. The Tricks button lists everything.</li>
     <li><b>Balance:</b> steer to stay on rails, slide your finger up or down to hold a manual.</li>
   </ul>
   <button id="go">Drop in</button>
@@ -434,21 +454,52 @@ sunL.castShadow=true;sunL.shadow.mapSize.set(1024,1024);Object.assign(sunL.shado
 scene.traverse(o=>{if(o.isMesh&&o.geometry.type!=='CircleGeometry'&&!o.castShadow)o.receiveShadow=true});
 
 // tricks
-const TRICKS=[ // index by flick sector: 0 right, 1 up-right, 2 up, 3 up-left, 4 left, 5 down-left, 6 down, 7 down-right
- {n:'Heelflip',p:100,d:.44,r:[0,0,2*PI],a:'→',dn:'Double Heelflip',s:'Heelflip'},
- {n:'Laser Flip',p:260,d:.54,r:[0,-2*PI,2*PI],a:'↗',s:'Laser Flip'},
- {n:'Impossible',p:150,d:.46,r:[2*PI,0,0],a:'↑',dn:'Double Impossible',s:'Impossible'},
- {n:'Tre Flip',p:260,d:.54,r:[0,2*PI,-2*PI],a:'↖',s:'Tre Flip'},
- {n:'Kickflip',p:100,d:.44,r:[0,0,-2*PI],a:'←',dn:'Double Kickflip',s:'Kickflip'},
- {n:'Varial Kickflip',p:180,d:.5,r:[0,PI,-2*PI],a:'↙',s:'Varial Kick'},
- {n:'Pop Shove-It',p:80,d:.4,r:[0,PI,0],a:'↓',dn:'360 Shove-It',s:'Shove-It'},
- {n:'Varial Heelflip',p:180,d:.5,r:[0,-PI,2*PI],a:'↘',s:'Varial Heel'}];
-const GRINDS={0:['Smith Grind',[-.2,0,.3]],2:['Nosegrind',[.28,0,0]],4:['Crooked Grind',[.2,.35,0]],6:['5-0 Grind',[-.28,0,0]]};
+// every flip, by the pad row you start on and the flick direction (0 right, 1 up-right ... 6 down, 7 down-right).
+// each entry lists its levels: a normal flick, then longer flicks for doubles and triples.
+// r: board [pitch, yaw, roll]; bs: body spin (odd half turns switch your stance); wv: a wave of the board that settles back
+const P2=2*PI,L=(n,p,d,r,o={})=>({n,p,d,r:r||[0,0,0],bs:o.bs||0,wv:o.wv||null});
+const ROWS={
+ tail:{name:'Street',t:[
+  {s:'Heelflip',l:[L('Heelflip',100,.44,[0,0,P2]),L('Double Heelflip',230,.6,[0,0,2*P2]),L('Triple Heelflip',420,.74,[0,0,3*P2])]},
+  {s:'Laser',l:[L('Laser Flip',260,.54,[0,-P2,P2]),L('Double Laser Flip',540,.7,[0,-P2,2*P2])]},
+  {s:'Impossible',l:[L('Impossible',150,.46,[P2,0,0]),L('Double Impossible',330,.62,[2*P2,0,0])]},
+  {s:'Tre Flip',l:[L('Tre Flip',260,.54,[0,P2,-P2]),L('Double Tre Flip',540,.7,[0,P2,-2*P2])]},
+  {s:'Kickflip',l:[L('Kickflip',100,.44,[0,0,-P2]),L('Double Kickflip',230,.6,[0,0,-2*P2]),L('Triple Kickflip',420,.74,[0,0,-3*P2])]},
+  {s:'Varial Kick',l:[L('Varial Kickflip',180,.5,[0,PI,-P2]),L('Nightmare Flip',380,.66,[0,PI,-2*P2])]},
+  {s:'Shove-It',l:[L('Pop Shove-It',80,.4,[0,PI,0]),L('360 Shove-It',180,.52,[0,P2,0]),L('540 Shove-It',320,.66,[0,3*PI,0])]},
+  {s:'Varial Heel',l:[L('Varial Heelflip',180,.5,[0,-PI,P2]),L('Daydream Flip',380,.66,[0,-PI,2*P2])]}]},
+ mid:{name:'Tech',t:[
+  {s:'Inward Heel',l:[L('Inward Heelflip',200,.5,[0,PI,P2]),L('360 Inward Heelflip',340,.62,[0,P2,P2])]},
+  {s:'Bigspin Heel',l:[L('Bigspin Heelflip',300,.56,[0,PI,P2],{bs:PI}),L('Gazelle Spin',380,.64,[0,PI,0],{bs:P2})]},
+  {s:'Dolphin',l:[L('Dolphin Flip',230,.5,[-P2,0,0]),L('Front Foot Impossible',320,.6,[-P2,PI,0])]},
+  {s:'Bigspin Flip',l:[L('Bigspin Flip',300,.56,[0,PI,-P2],{bs:PI}),L('Gazelle Flip',500,.68,[0,PI,-P2],{bs:P2})]},
+  {s:'Hardflip',l:[L('Hardflip',220,.5,[0,-PI,-P2],{wv:[.8,0,0]}),L('Double Hardflip',460,.66,[0,-PI,-2*P2],{wv:[.8,0,0]})]},
+  {s:'360 Hardflip',l:[L('360 Hardflip',340,.6,[0,-P2,-P2]),L('Sex Change',260,.58,[0,P2,0],{bs:-PI})]},
+  {s:'FS Shove',l:[L('FS Pop Shove-It',90,.4,[0,-PI,0]),L('FS 360 Shove-It',190,.52,[0,-P2,0]),L('FS 540 Shove-It',330,.66,[0,-3*PI,0])]},
+  {s:'Bigspin',l:[L('Bigspin',200,.52,[0,PI,0],{bs:PI}),L('Double Bigspin',420,.68,[0,P2,0],{bs:P2})]}]},
+ nose:{name:'Old school',t:[
+  {s:'Boneless',l:[L('Boneless',120,.55,0,{wv:[-.7,0,.35]}),L('Fastplant',140,.55,0,{wv:[.7,0,.35]})]},
+  {s:'Pressure',l:[L('Pressure Flip',220,.52,[0,PI,P2],{wv:[.4,0,0]}),L('360 Pressure Flip',340,.62,[0,P2,P2],{wv:[.4,0,0]})]},
+  {s:'Ollie North',l:[L('Ollie North',90,.5,0,{wv:[.45,0,0]}),L('Ollie South',110,.5,0,{wv:[-.45,0,0]})]},
+  {s:'Casper Flip',l:[L('Casper Flip',230,.56,[0,0,-P2],{wv:[.6,0,0]}),L('Fingerflip',260,.56,[0,PI,-P2],{wv:[-.5,0,0]})]},
+  {s:'No Comply',l:[L('No Comply',110,.5,0,{wv:[-.9,0,0]}),L('No Comply 180',200,.6,0,{wv:[-.9,0,0],bs:PI})]},
+  {s:'Hospital',l:[L('Hospital Flip',220,.54,[0,0,-P2],{wv:[0,.9,0]}),L('Ghetto Bird',340,.62,[0,-PI,-P2],{bs:PI})]},
+  {s:'Caveman',l:[L('Caveman',120,.55,0,{wv:[.3,0,.8]}),L('Caveman 180',220,.62,0,{wv:[.3,0,.8],bs:PI})]},
+  {s:'Body Varial',l:[L('Body Varial',130,.5,[0,-PI,0],{bs:PI}),L('360 Body Varial',260,.62,[0,-P2,0],{bs:P2})]}]}};
+// grinds and slides, by row and flick direction while you're locked on. b: board [pitch,yaw,roll], by: body turn, m: points multiplier
+const G_=(n,b,by,m)=>({n,b,by:by||0,m:m||1}),H=PI/2;
+const GR={
+ tail:{6:G_('5-0 Grind',[-.28,0,0],0,1.1),4:G_('Smith Grind',[-.2,0,.3],0,1.3),0:G_('Feeble Grind',[-.2,0,-.3],0,1.3),2:G_('Tailslide',[-.3,0,0],H,1.3),
+  3:G_('Bluntslide',[-.7,0,0],H,1.6),1:G_('Willy Grind',[-.15,0,-.18],0,1.3),5:G_('Salad Grind',[-.25,.3,0],0,1.3),7:G_('Suski Grind',[-.25,-.3,0],0,1.3)},
+ nose:{2:G_('Nosegrind',[.28,0,0],0,1.15),4:G_('Crooked Grind',[.2,.35,0],0,1.3),0:G_('Overcrook',[.2,-.35,0],0,1.4),6:G_('Noseslide',[.3,0,0],H,1.3),3:G_('Nosebluntslide',[.7,0,0],H,1.7)},
+ mid:{6:G_('50-50 Grind',[0,0,0]),4:G_('Boardslide',[0,0,0],H,1.1),0:G_('Lipslide',[0,0,0],-H,1.3),2:G_('Darkslide',[0,0,PI],0,1.8)}};
+const G5050=GR.mid[6];
 // the flick pad: a top-down board; each label sits in the direction you flick it
-const deckEl=$('deck'),bdEl=deckEl.querySelector('.bd'),lbs=TRICKS.map((t,k)=>{const e=document.createElement('span');e.className='lb';
+const deckEl=$('deck'),bdEl=deckEl.querySelector('.bd'),lbs=ROWS.tail.t.map((t,k)=>{const e=document.createElement('span');e.className='lb';
   e.style.left=(100+86*Math.cos(k*PI/4))+'px';e.style.top=(125-114*Math.sin(k*PI/4))+'px';deckEl.append(e);return e});
-function setMap(grind){lbs.forEach((e,k)=>{e.textContent=grind?(GRINDS[k]?GRINDS[k][0].replace(' Grind',''):''):TRICKS[k].s})}
-setMap(false);let mapGrind=false,landedTricks=0;
+function setMap(grind,row){lbs.forEach((e,k)=>{const g=GR[row][k];e.textContent=grind?(g?g.n.replace(' Grind',''):''):ROWS[row].t[k].s});
+  deckEl.dataset.row=row}
+setMap(false,'tail');let mapKey='',landedTricks=0;
 try{landedTricks=+localStorage.getItem('gnar-tricks')||0}catch(e){}
 if(landedTricks>=8)deckEl.classList.add('learned');
 function flashLabel(k){const e=lbs[k];if(!e)return;e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),260)}
@@ -502,7 +553,7 @@ function sparkUpdate(dt){
   spG.attributes.position.needsUpdate=true}
 
 // state
-const P={x:0,z:40,vert:false,pushing:false,y:0,yaw:0,speed:0,vy:0,state:'ground',fakie:false,spin:0,gvy:0,trick:null,grind:null,crouch:0,arm:0,nollie:false,man:null,grab:null,lipY:0,peak:0,airT:0,target:0,pitch:0,bailT:0,popped:false,hadTrick:false};
+const P={x:0,z:40,vert:false,pushing:false,y:0,yaw:0,speed:0,vy:0,state:'ground',fakie:false,spin:0,gvy:0,trick:null,grind:null,crouch:0,arm:0,popStance:'Regular',lip:null,man:null,grab:null,lipY:0,peak:0,airT:0,target:0,pitch:0,bailT:0,popped:false,hadTrick:false};
 let chain=[],score=0,best=0,started=false,steer=0,throttle=0;
 try{best=+localStorage.getItem('gnar-best')||0}catch(e){}
 const scoreEl=$('score'),comboEl=$('combo'),popEl=$('pop');
@@ -516,7 +567,7 @@ function drawCombo(){
   if(!items.length){comboEl.textContent='';return}
   const sum=chain.reduce((a,c)=>a+c.p,0)+(P.grind?grindPts(P.grind):0),n=items.length;
   comboEl.innerHTML='';const b=document.createElement('b');b.textContent=`${sum} × ${n}`;comboEl.append(b,items.join(' + '))}
-const grindPts=g=>Math.round(100+g.time*160);
+const grindPts=g=>Math.round((100+g.time*160)*(g.g?g.g.m:1));
 // the same trick again in one combo is worth less each time
 function addChain(n,p){const same=chain.filter(c=>c.n===n).length;chain.push({n,p:Math.round(p*[1,.7,.45,.25][Math.min(3,same)])});drawCombo()}
 const GOALS=[['kick','Land a kickflip'],['nollie','Land a nollie flip'],['double','Land a double flip or a 360 shove-it'],['grab','Hold a grab for 1 second'],['manual','Manual for 3 seconds'],['grind','Grind for 3 seconds without falling'],['stairs','Grind the stair handrail'],['air','Get 2.5 m of air above a coping'],['c5','Land a 5-trick combo'],['pts','Bank 5,000 points in one combo']];
@@ -527,59 +578,93 @@ function drawGoals(){$('goals').textContent=`Goals ${goalsDone.size}/${GOALS.len
 function goal(id){if(goalsDone.has(id)||!started)return;goalsDone.add(id);try{localStorage.setItem('gnar-goals',JSON.stringify([...goalsDone]))}catch(e){}
   drawGoals();toastEl.textContent='Goal done: '+GOALS.find(g=>g[0]===id)[1];toastEl.classList.add('on');toastT=2.6;sfx('bank')}
 drawGoals();
+function drawTricks(){const A='→↗↑↖←↙↓↘',el=$('tpanel'),esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const sec=(h,p,rows)=>`<section><h2>${h}</h2>${p?`<p>${p}</p>`:''}<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table></section>`;
+  const Z={nose:'Nose','tail':'Tail','toe-f':'Toe front','toe-m':'Toe middle','toe-b':'Toe back','heel-f':'Heel front','heel-m':'Heel middle','heel-b':'Heel back'};
+  let h='<button class="x">Close</button>';
+  for(const [k,where] of [['tail','Start a flick on the tail half, or anywhere off the board'],['mid','Start in the middle of the board'],['nose','Start on the nose']]){const R=ROWS[k];
+    h+=sec(R.name+' flips',where+'. Flick further for the next one.',R.t.map((e,i)=>[A[i],esc(e.l[0].n)+(e.l.length>1?' <small>· '+e.l.slice(1).map(x=>esc(x.n)).join(' · ')+'</small>':'')]))}
+  h+=sec('Stance','Tap Stance for nollie. Roll backwards for fakie; both together is switch.',[['Regular','×1'],['Nollie','×1.3'],['Fakie','×1.2'],['Switch','×1.4'],['Late','Flip on the way down ×1.2']]);
+  h+=sec('Spins','Steer in the air. Right is backside, left is frontside.',[['180','BS 180 · FS 180 · Half Cab from fakie'],['360','BS 360 · FS 360 · Full Cab from fakie'],['540+','Keep steering']]);
+  for(const [k,n] of [['mid','Middle row'],['tail','Tail row'],['nose','Nose row']])h+=sec('Grinds · '+n,k==='mid'?'Land on a rail, ledge or coping for a 50-50, then flick to switch.':'',Object.entries(GR[k]).map(([i,g])=>[A[i],esc(g.n)]));
+  h+=sec('Grabs','Hold the board in the air. Slide your finger to tweak.',Object.entries(GRABS).map(([z,g])=>[Z[z],esc(g[0])+' <small>· '+esc(g[1])+'</small>']));
+  h+=sec('Manuals','Hold the board while rolling. Slide up or down to balance.',Object.entries(MANS).map(([z,g])=>[Z[z],esc(g[0])]));
+  h+=sec('Lip tricks','Hold the board as you reach the top of a ramp. Let go to drop back in.',Object.entries(LIPS).map(([z,g])=>[Z[z],esc(g[0])]));
+  el.innerHTML=h}
+$('tricks').addEventListener('click',()=>{const p=$('tpanel');p.hidden=!p.hidden;$('tricks').setAttribute('aria-expanded',String(!p.hidden))});
+$('tpanel').addEventListener('click',e=>{if(e.target.closest('.x')||e.target===$('tpanel')){$('tpanel').hidden=true;$('tricks').setAttribute('aria-expanded','false')}});
 $('goals').addEventListener('click',()=>{const p=$('gpanel');p.hidden=!p.hidden;$('goals').setAttribute('aria-expanded',String(!p.hidden))});
 $('gpanel').addEventListener('click',()=>{$('gpanel').hidden=true;$('goals').setAttribute('aria-expanded','false')});
 
-const dblOf=d=>({n:d.dn,p:Math.round(d.p*2.2),d:d.d*1.38,r:d.r.map(v=>v*2)});
-function startTrick(i,dbl,nollie){let d=TRICKS[i];dbl=dbl&&!!d.dn;
-  if(dbl)d=dblOf(d);
-  P.trick={d,t:0,fakie:P.fakie,nollie,i,dbl};P.hadTrick=true;animBoard(d.r,d.d);sfx('flick')}
-// a flick that keeps going past the first trigger turns the flip into a double
-function upgradeTrick(){const t=P.trick;if(!t||t.dbl||t.t>.2||!TRICKS[t.i].dn)return;t.dbl=true;t.d=dblOf(TRICKS[t.i]);animBoard(t.d.r,t.d.d-t.t);sfx('flick')}
-function finishTrick(){const t=P.trick;if(!t)return;addChain((t.fakie?'Fakie ':'')+(t.nollie?'Nollie ':'')+t.d.n,t.d.p*(t.fakie?1.2:1)*(t.nollie?1.3:1));P.trick=null;
+// stance: Nollie toggle plus riding fakie gives regular, nollie, fakie or switch
+let nollieOn=false;
+const STANCE={Regular:['',1],Nollie:['Nollie ',1.3],Fakie:['Fakie ',1.2],Switch:['Switch ',1.4]};
+const stanceNow=()=>P.fakie?(nollieOn?'Switch':'Fakie'):(nollieOn?'Nollie':'Regular');
+function startTrick(row,i,lvl){const e=ROWS[row].t[i];lvl=Math.min(lvl,e.l.length-1);const d=e.l[lvl];
+  P.trick={d,t:0,row,i,lvl,stance:P.popped?P.popStance:'Regular',late:P.vy<-1&&P.airT>.2};P.hadTrick=true;animBoard(d.r,d.d);sfx('flick')}
+// a flick that keeps going turns the flip into a double, then a triple
+function upgradeTrick(lvl){const t=P.trick;if(!t||t.lvl>=lvl||t.t>.25)return;const l=ROWS[t.row].t[t.i].l;if(!l[lvl])return;
+  t.lvl=lvl;t.d=l[lvl];animBoard(t.d.r,t.d.d-t.t);sfx('flick')}
+function finishTrick(){const t=P.trick;if(!t)return;const st=STANCE[t.stance];
+  addChain((t.late?'Late ':'')+st[0]+t.d.n,t.d.p*st[1]*(t.late?1.2:1));P.trick=null;
+  if(Math.round(t.d.bs/PI)%2)P.fakie=!P.fakie;
   if(++landedTricks===8)deckEl.classList.add('learned');try{localStorage.setItem('gnar-tricks',landedTricks)}catch(e){}}
 function settleSpin(){const k=Math.round(P.spin/PI),err=Math.abs(P.spin-k*PI);
   if(err>1.05)return false;
+  if(k){const a=Math.abs(k),cab=P.popped&&/Fakie|Switch/.test(P.popStance||'');
+    addChain(cab&&a===1?'Half Cab':cab&&a===2?'Full Cab':(k<0?'BS ':'FS ')+a*180,a*60*(cab?1.2:1))}
   if(k%2)P.fakie=!P.fakie;
-  if(k)addChain(Math.abs(k)*180+' Spin',Math.abs(k)*60);
   P.spin=0;return true}
-function ollie(mul=1,nollie=false){
-  if(P.state==='ground'){endManual(false);P.nollie=nollie;sfx('pop');popBoard();const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s),sn=s*c;
-    if(sn>.5){vertLaunch(P.speed*sn+OLLIE*.6,P.speed*c);P.popped=true;return true}
+function ollie(mul=1){
+  if(P.state==='ground'){endManual(false);P.popStance=stanceNow();sfx('pop');popBoard();const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s),sn=s*c;
+    if(sn>.5){vertLaunch(P.speed*sn+OLLIE*.6,P.speed*c);P.popped=true;P.popStance='Regular';return true}
     P.vy=P.speed*sn+OLLIE*mul;P.speed*=c;P.state='air';P.popped=true;P.hadTrick=false;P.airT=0;return true}
-  if(P.state==='grind'){endGrind();sfx('pop');popBoard();P.nollie=false;P.vy=OLLIE*.85*mul;P.state='air';P.popped=true;P.hadTrick=false;P.airT=0;return true}
+  if(P.state==='grind'){endGrind();sfx('pop');popBoard();P.popStance=stanceNow();P.vy=OLLIE*.85*mul;P.state='air';P.popped=true;P.hadTrick=false;P.airT=0;return true}
   return false}
 function flick(sector,o={}){
-  if(!started||P.state==='bail')return;
-  flashLabel(sector);
-  if(P.state==='grind'){const g=GRINDS[sector];if(g&&g[0]!==P.grind.style){P.grind.style=g[0];P.grind.pose=g[1];drawCombo();sfx('lock')}return}
-  const nollie=!!o.nose&&P.state==='ground';
-  if(P.state==='ground')ollie(o.pop||1,nollie);
-  if(P.state==='air'&&!P.trick&&!P.grab)startTrick(sector,!!o.dbl,nollie||P.nollie&&P.airT<.15)}
+  if(!started||P.state==='bail'||P.state==='lip')return;
+  const row=o.row||'tail';flashLabel(sector);
+  if(P.state==='grind'){const g=GR[row][sector];if(g&&g!==P.grind.g){P.grind.g=g;P.grind.style=g.n;drawCombo();sfx('lock')}return}
+  if(P.state==='ground')ollie(o.pop||1);
+  if(P.state==='air'&&!P.trick&&!P.grab)startTrick(row,sector,o.lvl||0)}
 function endGrind(){const g=P.grind;if(!g)return;P.grind=null;addChain(g.style,grindPts(g));if(g.time>=3)goal('grind')}
-// grabs: hold the board in the air
-const GRABS={nose:['Nose Grab',0,[0,.03,.36]],tail:['Tail Grab',1,[0,.03,-.36]],toe:['Indy',1,[-.11,.02,-.02]],heel:['Melon',0,[.11,.02,.06]]};
-function startGrab(zone){const g=GRABS[zone]||GRABS.toe;P.grab={n:g[0],hand:g[1],at:g[2],t:0};sfx('lock')}
-function endGrab(){const g=P.grab;if(!g)return;P.grab=null;if(g.t<.08)return;addChain(g.n,80+g.t*240);if(g.t>=1)goal('grab')}
+// grabs: hold the board in the air. 8 spots on the pad; slide the held finger to tweak it into the second grab
+// [grab, tweaked grab, hand (0 front, 1 back), hand spot on the board, tweak board turn]
+const GRABS={nose:['Nose Grab','Rocket Air',0,[0,.03,.36],[-.55,0,0]],tail:['Tail Grab','Benihana',1,[0,.03,-.36],[.35,.35,0]],
+ 'toe-f':['Mute','Japan',0,[-.11,.02,.14],[-.35,0,.45]],'toe-m':['Indy','Airwalk',1,[-.11,.02,-.02],[0,.5,.3]],'toe-b':['Crail','Seatbelt',1,[-.11,.02,-.2],[.2,0,.5]],
+ 'heel-f':['Melon','Method',0,[.11,.02,.06],[.3,0,-.6]],'heel-m':['Lien','Judo',0,[.11,.02,-.05],[-.3,.35,0]],'heel-b':['Stalefish','Madonna',1,[.11,.02,-.15],[-.4,0,-.4]]};
+function startGrab(zone){const g=GRABS[zone]||GRABS['toe-m'];P.grab={n:g[0],tn:g[1],hand:g[2],at:g[3],tw:g[4],t:0,tweak:false,tk:0};sfx('lock')}
+function endGrab(){const g=P.grab;if(!g)return;P.grab=null;if(g.t<.08)return;addChain(g.tweak?g.tn:g.n,(80+g.t*240)*(g.tweak?1.5:1));if(g.t>=1)goal('grab')}
 // manuals: hold the board on the ground; slide toward the nose or tail to balance
-function startManual(nose){P.man={nose,t:0,bal:(Math.random()-.5)*.2,bv:0,drift:(Math.random()-.5)*.6}}
-function endManual(doBank){const m=P.man;if(!m)return;P.man=null;if(m.t>.25)addChain(m.nose?'Nose Manual':'Manual',50+m.t*150);if(m.t>=3)goal('manual');if(doBank)bank()}
+// [name, points x, board pitch, board roll, swing]
+const MANS={nose:['Nose Manual',1.2,.24,0],tail:['Manual',1,-.24,0],'toe-f':['One-Foot Nose Manual',1.5,.24,0],'toe-m':['Primo',1.8,0,H],'toe-b':['One-Foot Manual',1.4,-.24,0],
+ 'heel-f':['Truckstand',1.8,-.8,0],'heel-m':['Casper',1.7,-.3,PI],'heel-b':['Spacewalk',1.5,-.24,0,1]};
+function startManual(zone){const d=MANS[zone]||MANS.tail;P.man={d,nose:d[2]>0,t:0,bal:(Math.random()-.5)*.2,bv:0,drift:(Math.random()-.5)*.6}}
+function endManual(doBank){const m=P.man;if(!m)return;P.man=null;if(m.t>.25)addChain(m.d[0],(50+m.t*150)*m.d[1]);if(m.t>=3)goal('manual');if(doBank)bank()}
+// lip tricks: hold the board as you reach the top of a ramp. [name, comes back fakie, board pose, body turn, points, upside down]
+const LIPS={tail:['Rock to Fakie',1,[.55,0,0],0,140],nose:['Nose Stall',1,[.4,0,0],0,130],'toe-f':['Axle Stall',0,[0,0,0],H,150],'toe-m':["Rock 'n' Roll",0,[.55,0,0],0,170],
+ 'toe-b':['Blunt to Fakie',1,[-.8,0,0],0,200],'heel-f':['Disaster',0,[.3,0,0],H,190],'heel-m':['Invert',0,[0,0,0],0,320,1],'heel-b':['Eggplant',0,[0,0,0],0,340,1]};
+drawTricks();
+function startLip(zone){const d=LIPS[zone]||LIPS.tail;P.state='lip';P.lip={d,t:0};P.speed=0;P.vy=0;sfx('lock')}
+function endLip(){const l=P.lip;if(!l)return;P.lip=null;addChain(l.d[0],l.d[4]+Math.min(2,l.t)*120);
+  P.yaw+=PI;if(l.d[1])P.fakie=!P.fakie;P.state='ground';P.speed=4;P.x+=Math.sin(P.yaw)*.12;P.z+=Math.cos(P.yaw)*.12;P.y=surf(P.x,P.z);
+  P.pitch=Math.atan(slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)));P.crouch=.3;sfx('land',3);bank()}
 function bank(){if(!chain.length)return;
   const sum=chain.reduce((a,c)=>a+c.p,0),tot=sum*chain.length;score+=tot;
-  const ns=chain.map(c=>c.n);if(ns.some(n=>/Kickflip/.test(n)))goal('kick');if(ns.some(n=>/Nollie \w/.test(n)))goal('nollie');if(ns.some(n=>/Double|360 Shove/.test(n)))goal('double');if(chain.length>=5)goal('c5');if(tot>=5000)goal('pts');
+  const ns=chain.map(c=>c.n);if(ns.some(n=>/Kickflip/.test(n)))goal('kick');if(ns.some(n=>/Nollie \w/.test(n)))goal('nollie');if(ns.some(n=>/Double|Triple|360 Shove|540 Shove|Nightmare|Daydream/.test(n)))goal('double');if(chain.length>=5)goal('c5');if(tot>=5000)goal('pts');
   if(score>best){best=score;try{localStorage.setItem('gnar-best',best)}catch(e){}}
   sfx('bank');pop('+'+tot.toLocaleString(),chain.length>1?chain.length+' trick combo':chain[0].n);chain=[];drawScore();drawCombo()}
-function bail(why){sfx('bail');P.state='bail';P.man=null;P.grab=null;P.vert=false;P.bailT=1.5;P.trick=null;P.grind=null;P.spin=0;chain=[];drawCombo();pop('Bail!',why,true)}
+function bail(why){sfx('bail');P.state='bail';P.man=null;P.grab=null;P.lip=null;P.vert=false;P.bailT=1.5;P.trick=null;P.grind=null;P.spin=0;chain=[];drawCombo();pop('Bail!',why,true)}
 function vertLaunch(vy,h){P.state='air';P.vy=vy;P.yaw+=PI;P.fakie=!P.fakie;P.speed=Math.min(.3,h);P.pitch=-P.pitch;P.vert=true;P.vy0=Math.max(1,vy);P.lipY=P.y;P.peak=0;P.popped=false;P.hadTrick=false;P.airT=0}
 function land(){
   const imp=Math.max(0,-P.vy);endGrab();
   if(P.trick){if(P.trick.t/P.trick.d.d<.4)return bail('Too late on the flip');finishTrick()}
   if(!settleSpin())return bail('Landed sideways');
-  if(P.popped&&!P.hadTrick&&!chain.length)addChain(P.nollie?'Nollie':'Ollie',P.nollie?35:25);
+  if(P.popped&&!P.hadTrick&&!chain.length){const st=STANCE[P.popStance||'Regular'];addChain(P.popStance==='Nollie'?'Nollie':st[0]+'Ollie',25*st[1])}
   if(P.vert){if(P.peak>=2.5)goal('air');if(!P.hadTrick&&!chain.length||P.peak>1.5)addChain('Air '+P.peak.toFixed(1)+' m',40+P.peak*45)}
   {const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s);P.speed=Math.max(1,P.speed*c+P.vy*s*c);P.pitch=Math.atan(s)}
-  P.state='ground';P.vy=0;P.gvy=0;P.crouch=.22+Math.min(.18,imp*.02);P.popped=false;P.vert=false;P.nollie=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
-  const h=holdInfo();if(h&&chain.length){startManual(h.zone==='nose');h.t.held=true}else bank()}
+  P.state='ground';P.vy=0;P.gvy=0;P.crouch=.22+Math.min(.18,imp*.02);P.popped=false;P.vert=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
+  const h=holdInfo();if(h&&chain.length){startManual(h.zone);h.t.held=true}else bank()}
 function tryGrind(prevY){
   for(const s of segs){
     const t=((P.x-s.ax)*s.ux+(P.z-s.az)*s.uz);
@@ -591,7 +676,7 @@ function tryGrind(prevY){
     if(Math.abs(c)<.5)continue;
     if(P.trick){if(P.trick.t/P.trick.d.d<.4)continue;finishTrick()}
     if(!settleSpin()){P.spin=0}
-    P.state='grind';endGrab();P.grind={s,dist:t,dir:c>0?1:-1,time:0,style:'50-50 Grind',pose:[0,0,0],bal:0,bv:0,drift:(Math.random()-.5)*.4};if(s.kind==='handrail')goal('stairs');
+    P.state='grind';endGrab();P.grind={s,dist:t,dir:c>0?1:-1,time:0,style:G5050.n,g:G5050,bal:0,bv:0,drift:(Math.random()-.5)*.4};if(s.kind==='handrail')goal('stairs');
     P.yaw=c>0?s.yaw:s.yaw+PI;P.speed=Math.max(P.speed*Math.abs(c),5.5);P.y=hh;P.vy=0;P.crouch=.25;drawCombo();sfx('lock');
     return true}
   return false}
@@ -614,7 +699,7 @@ function step(dt){
     if(P.speed<0){P.yaw+=PI;P.fakie=!P.fakie;P.speed=-P.speed;P.pitch=-P.pitch;return}
     P.yaw-=steer*2.3*dt;
     const hd=P.speed*c*dt,nx=P.x+dx*hd,nz=P.z+dz*hd,h=surf(nx,nz);
-    if(s>1.5&&atLip(P.x,P.z,nx,nz))return vertLaunch(P.speed*sn,P.speed*c);
+    if(s>1.5&&atLip(P.x,P.z,nx,nz)){const hl=holdInfo();if(hl){endManual(false);hl.t.held=true;return startLip(hl.zone)}return vertLaunch(P.speed*sn,P.speed*c)}
     if(h>P.y+.28+Math.max(0,s*hd)){if(P.speed>13)return bail('Ran into it');P.speed=0;return}
     P.x=nx;P.z=nz;bounds();
     if(h<P.y-.15+Math.min(0,s*hd)){P.state='air';P.vy=Math.max(0,P.speed*sn);P.speed*=c;P.popped=false;P.hadTrick=false;return}
@@ -638,6 +723,9 @@ function step(dt){
     if(P.y<=h){P.y=h;land()}
     if(P.vert)P.pitch+=(Math.atan(slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)))*Math.min(1,Math.abs(P.vy)/P.vy0)-P.pitch)*Math.min(1,dt*4);
     else P.pitch*=Math.max(0,1-dt*3);
+  }else if(P.state==='lip'){
+    const l=P.lip;l.t+=dt;P.pitch+=((l.d[5]?Math.atan(slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw))):.15)-P.pitch)*Math.min(1,dt*8);
+    if(l.t>2.5||l.t>.3&&!holdInfo())endLip();
   }else if(P.state==='grind'){
     const g=P.grind,s=g.s,k=(s.h1-s.h)/s.len*g.dir;g.dist+=g.dir*P.speed*dt;g.time+=dt;
     P.speed=Math.max(4,P.speed-(.5+G*.7*k/Math.sqrt(1+k*k))*dt);
@@ -668,16 +756,18 @@ function ik(a,c,l1,l2,pole,upper,lower,end,mid){
 const POLE_K=[new T.Vector3(-1,0,.35),new T.Vector3(-1,0,-.35)],POLE_E=[new T.Vector3(.6,-.3,.6),new T.Vector3(.6,-.3,-.6)];
 function pose(dt,now){
   player.position.set(P.x,P.y,P.z);player.rotation.y=P.yaw;tilt.rotation.x=-P.pitch;
-  body.rotation.y=(P.fakie?PI:0)+P.spin;
+  body.rotation.y=(P.fakie?PI:0)+P.spin+(P.trick?P.trick.d.bs*ease(Math.min(1,P.trick.t/P.trick.d.d)):0)+(P.state==='grind'?P.grind.g.by:0)+(P.lip?P.lip.d[3]:0);
+  const inv=P.lip&&P.lip.d[5]?Math.min(1,P.lip.t*3)*Math.min(1,(2.5-P.lip.t)*4):0;body.rotation.z=inv*2.7;body.position.y=inv*1.25;
   let lift=0,rot=[0,0,0],tuck=0,armT=0,trickP=-1,popT=0;
   const air=P.state==='air';
-  if(P.trick){trickP=Math.min(1,P.trick.t/P.trick.d.d);const e=ease(trickP);lift=Math.sin(PI*trickP)*.2;rot=P.trick.d.r.map(v=>v*e)}
+  if(P.trick){trickP=Math.min(1,P.trick.t/P.trick.d.d);const e=ease(trickP);lift=Math.sin(PI*trickP)*.2;rot=P.trick.d.r.map((v,k)=>v*e+(P.trick.d.wv?P.trick.d.wv[k]*Math.sin(PI*trickP):0))}
   if(air){armT=.55;if(P.popped){const a=P.airT;tuck=Math.sin(Math.min(1,a/.7)*PI)*.26;popT=a<.1?a/.1:Math.max(0,1-(a-.1)/.22)}else tuck=.06}
   const pushing=P.state==='ground'&&P.pushing;
   pushW+=((pushing?1:0)-pushW)*Math.min(1,dt*5);if(pushW>.02)pushPh=(pushPh+dt*1.25)%1;else pushPh=0;
-  if(P.state==='grind'){armT=1;rot=P.grind.pose;tilt.rotation.z=P.grind.bal*.32}else tilt.rotation.z=0;
-  if(P.grab){tuck=Math.max(tuck,.36);armT=.4}
-  if(P.man){armT=.75;tilt.rotation.z=P.man.bal*.05}
+  if(P.state==='grind'){armT=1;rot=P.grind.g.b;tilt.rotation.z=P.grind.bal*.32}else tilt.rotation.z=0;
+  if(P.grab){tuck=Math.max(tuck,.36);armT=.4;const g=P.grab;g.tk+=((g.tweak?1:0)-g.tk)*Math.min(1,dt*8);rot=rot.map((v,k)=>v+g.tw[k]*g.tk)}
+  if(P.man){armT=.75;tilt.rotation.z=P.man.bal*.05;rot=[0,P.man.d[4]?Math.sin(now*.008)*.55:0,P.man.d[3]]}
+  if(P.lip){armT=.8;rot=P.lip.d[2]}
   P.crouch+=((P.grab?.42:P.man?.14:P.state==='grind'?.2:air?.1:throttle<-.35?.24:.06)-P.crouch)*Math.min(1,dt*6);
   P.arm+=(armT-P.arm)*Math.min(1,dt*6);
   const bail=P.state==='bail';
@@ -685,7 +775,7 @@ function pose(dt,now){
     board.position.set(0,DECK.BASE+Math.abs(Math.sin(bailRot*5))*.35,bailRot*2.4);board.rotation.x=0;bspin.rotation.set(0,bailRot*4,bailRot*9);
     rider.rotation.z=bailRot*1.5;rider.position.set(-bailRot*.4,-bailRot*.55,0)}
   else{bailRot=0;rider.rotation.z=0;rider.position.set(0,0,0);
-    board.position.set(0,DECK.BASE+lift+tuck-(P.state==='grind'?.03:0),0);board.rotation.x=-.42*popT+(P.man?(P.man.nose?.24:-.24)+P.man.bal*.12:0);if(P.man)board.position.y+=.035;bspin.rotation.set(rot[0],rot[1],rot[2])}
+    board.position.set(0,DECK.BASE+lift+tuck-(P.state==='grind'?.03:0),0);board.rotation.x=-.42*popT+(P.man?P.man.d[2]+P.man.bal*.12:0);if(P.man)board.position.y+=P.man.d[3]?.1:.035;bspin.rotation.set(rot[0],rot[1],rot[2])}
   player.updateMatrixWorld(true);
   // feet (rider space)
   const feet=[tmp[0],tmp[1]],fyaw=[0,0];
@@ -735,8 +825,10 @@ const touches=new Map();
 const fdot=$('fdot');
 pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(err){}if(started)audioInit();
   const left=e.clientX<innerWidth*.45,r=bdEl.getBoundingClientRect(),onBoard=e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-10&&e.clientY<r.bottom+10;
-  const t={left,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),v:0,fired:false,nose:onBoard&&e.clientY<r.top+r.height*.36,t0:performance.now(),held:false,
-    zone:!onBoard?'toe':e.clientY<r.top+r.height*.36?'nose':e.clientY>r.top+r.height*.64?'tail':e.clientX>r.left+r.width/2?'toe':'heel'};
+  const ry=(e.clientY-r.top)/r.height,side=e.clientX>r.left+r.width/2?'toe':'heel';
+  const t={left,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),v:0,fired:false,t0:performance.now(),held:false,lvl:0,
+    row:!onBoard||ry>.64?'tail':ry<.36?'nose':'mid',
+    zone:!onBoard?'toe-m':ry<.2?'nose':ry>.8?'tail':side+(ry<.4?'-f':ry<.6?'-m':'-b')};
   touches.set(e.pointerId,t);
   if(!left){fdot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;fdot.style.opacity=1}});
 pad.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(!t)return;
@@ -745,37 +837,47 @@ pad.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(!t)re
   if(t.left){steer=Math.max(-1,Math.min(1,dx/55));throttle=Math.max(-1,Math.min(1,-dy/55));
     knob.style.transform=`translate(${steer*36}px,${-throttle*36}px)`}
   else{fdot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
-    if(!t.fired&&Math.hypot(dx,dy)>26&&(!t.held||t.v>1.4)){t.fired=true;t.ft=now;fireFlick(t,dx,dy)}
-    else if(t.fired&&!t.upg&&now-t.ft<320&&Math.hypot(dx,dy)>125){t.upg=true;upgradeTrick()}}});
-function fireFlick(t,dx,dy){const v=t.v;flick(sector(dx,dy),{nose:t.nose,dbl:v>2.6,pop:Math.max(.9,Math.min(1.15,.86+v*.14))})}
+    const dd=Math.hypot(dx,dy);
+    if(t.held&&P.grab){if(!P.grab.tweak&&Math.hypot(e.clientX-t.hx,e.clientY-t.hy)>30){P.grab.tweak=true;sfx('flick')}}
+    else if(!t.fired&&dd>26&&(!t.held||t.v>1.4)){t.fired=true;t.held=false;t.ft=now;fireFlick(t,dx,dy)}
+    else if(t.fired&&t.lvl<1&&now-t.ft<320&&dd>125){t.lvl=1;upgradeTrick(1)}
+    else if(t.fired&&t.lvl<2&&now-t.ft<450&&dd>230){t.lvl=2;upgradeTrick(2)}}});
+function fireFlick(t,dx,dy){const v=t.v;flick(sector(dx,dy),{row:t.row,lvl:t.lvl,pop:Math.max(.9,Math.min(1.15,.86+v*.14))})}
 const release=e=>{const t=touches.get(e.pointerId);if(!t)return;touches.delete(e.pointerId);
   if(t.left){steer=0;throttle=0;knob.style.transform=''}
   else{fdot.style.opacity=0;
-    if(!t.fired&&!t.held){const dx=e.clientX-t.x,dy=e.clientY-t.y;if(Math.hypot(dx,dy)<26){if(started)ollie(1,t.nose)}else fireFlick(t,dx,dy)}}};
+    if(!t.fired&&!t.held){const dx=e.clientX-t.x,dy=e.clientY-t.y;if(Math.hypot(dx,dy)<26){if(started)ollie(1)}else fireFlick(t,dx,dy)}}};
 pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
 // a still finger on the right side for a moment counts as holding the board
 function holdInfo(){const now=performance.now();
   for(const t of touches.values())if(!t.left&&!t.fired&&(t.held||now-t.t0>140&&Math.hypot(t.lx-t.x,t.ly-t.y)<26))return {t,zone:t.zone};
-  if(keys.q||keys.Q)return {t:{y:0,ly:0,held:true},zone:keys.Shift?'nose':'tail'};return null}
+  if(keys.q||keys.Q)return {t:{y:0,ly:0,held:true},zone:keys.Shift?'nose':keyZone};return null}
 function holdUpdate(){if(!started)return;const h=holdInfo();
-  if(P.state==='air'&&!P.grab&&h&&(!P.trick||P.trick.t/P.trick.d.d>.85)&&P.airT>.08){if(P.trick)finishTrick();startGrab(h.zone);h.t.held=true}
+  if(P.state==='air'&&!P.grab&&h&&(!P.trick||P.trick.t/P.trick.d.d>.85)&&P.airT>.08){if(P.trick)finishTrick();startGrab(h.zone);h.t.held=true;h.t.hx=h.t.lx;h.t.hy=h.t.ly}
   else if(P.grab&&!h)endGrab();
-  if(P.state==='ground'&&!P.man&&h&&P.speed>1.5){startManual(h.zone==='nose');h.t.held=true}
+  if(P.state==='ground'&&!P.man&&h&&P.speed>1.5){startManual(h.zone);h.t.held=true}
   else if(P.man&&!h)endManual(true)}
+let stanceTxt='';const stanceEl=$('stance');stanceEl.addEventListener('click',()=>{nollieOn=!nollieOn});
 const balEl=$('bal'),balI=balEl.querySelector('i'),hintEl=$('hint');let hintTxt='';
 function hudUpdate(dt){
   const b=P.man?P.man.bal:P.grind?P.grind.bal:null,v=!!P.man;
   balEl.className=b===null?(balEl.classList.contains('v')?'v':'h'):(v?'v':'h')+' on'+(Math.abs(b)>.7?' warn':'');
   if(b!==null)balI.style[v?'top':'left']=(50+b*46)+'%';
-  const ht=!started?'':P.state==='grind'?'Steer to balance':P.man?'Slide up/down to balance':P.state==='air'?(P.grab?'Let go before you land':'Hold to grab'):P.state==='ground'?'Hold to manual':'';
+  let ft=null;for(const t of touches.values())if(!t.left&&!t.held&&!t.fired){ft=t;break}
+  const ht=!started?'':ft&&P.state!=='grind'?ROWS[ft.row].name+' row · flick further for doubles':P.state==='grind'?'Steer to balance · flick to switch':P.man?P.man.d[0]+' · slide up/down to balance':P.state==='lip'?P.lip.d[0]+' · let go to drop in':P.state==='air'?(P.grab?(P.grab.tweak?P.grab.tn:P.grab.n+' · slide to tweak'):'Hold to grab'):P.state==='ground'?'Hold: manual, or stall at a lip':'';
+  const mk=(P.state==='grind'?'g':'f')+(ft?ft.row:'tail');if(mk!==mapKey){mapKey=mk;setMap(mk[0]==='g',mk.slice(1))}
+  const sn=stanceNow();if(sn!==stanceTxt){stanceTxt=sn;stanceEl.textContent=sn;stanceEl.classList.toggle('on',sn!=='Regular')}
   if(ht!==hintTxt){hintTxt=ht;hintEl.textContent=ht}
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.classList.remove('on')}}
 function sector(dx,dy){return ((Math.round(Math.atan2(-dy,dx)/(PI/4))%8)+8)%8}
 const keys={};
-const KEYMAP={z:4,x:0,c:6,v:2,a:5,s:7,d:3,f:1};// q held: grab in the air, manual on the ground (Shift for nose)
+const KEYMAP={z:4,x:0,c:6,v:2,a:5,s:7,d:3,f:1};// 1 2 3 pick the row, Shift = double, n = nollie; q held: grab/manual/lip (Shift for nose)
+let keyRow='tail',keyZone='tail';
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();keys[e.key]=true;
   if(e.key===' '){e.preventDefault();if(!started)go();else ollie()}
-  else if(k in KEYMAP)flick(KEYMAP[k],{dbl:e.shiftKey})});
+  else if(k==='1'||k==='2'||k==='3'){keyRow=['tail','mid','nose'][+k-1];keyZone=['tail','toe-m','heel-m'][+k-1]}
+  else if(k==='n')nollieOn=!nollieOn;
+  else if(k in KEYMAP)flick(KEYMAP[k],{row:keyRow,lvl:e.shiftKey?1:0})});
 addEventListener('keyup',e=>{keys[e.key]=false});
 function keyInput(){if(touches.size)return;
   const s=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),t=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);
@@ -786,7 +888,7 @@ function go(){if(started)return;started=true;$('start').hidden=true;audioInit();
 $('go').addEventListener('click',go);
 setSound(SND.on);
 $('snd').addEventListener('click',()=>{audioInit();setSound(!SND.on)});
-function respawn(){Object.assign(P,{man:null,grab:null,x:0,z:40,y:0,yaw:0,speed:0,vy:0,state:'ground',fakie:false,spin:0,trick:null,grind:null,vert:false,pitch:0,popped:false});chain=[];drawCombo();camYaw=0;camY=2}
+function respawn(){Object.assign(P,{man:null,grab:null,lip:null,x:0,z:40,y:0,yaw:0,speed:0,vy:0,state:'ground',fakie:false,spin:0,trick:null,grind:null,vert:false,pitch:0,popped:false});chain=[];drawCombo();camYaw=0;camY=2}
 $('reset').addEventListener('click',()=>{if(started)respawn()});
 
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -800,13 +902,12 @@ function frame(now){
     if(qLevel===1){renderer.setPixelRatio(1);resize()}else{renderer.shadowMap.enabled=false;sunL.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}qT=0;qN=0}}
   keyInput();
   const sub=2;for(let i=0;i<sub;i++)step(dt/sub);
-  const g=P.state==='grind';if(g!==mapGrind){mapGrind=g;setMap(g)}
   if(popTimer>0){popTimer-=dt;if(popTimer<=0)popEl.classList.remove('on')}
   holdUpdate();sparkUpdate(dt);audioUpdate();hudUpdate(dt);
   pose(dt,now);camera(dt);renderer.render(scene,cam);
   requestAnimationFrame(frame)}
 camYaw=P.yaw;requestAnimationFrame(frame);
-window.__gnar={P,flick,ollie,go,respawn,get chain(){return chain},get score(){return score}};
+window.__gnar={P,flick,ollie,go,respawn,startLip,ROWS,GR,setNollie:v=>nollieOn=v,get chain(){return chain},get score(){return score}};
 }}
 </script>
 
