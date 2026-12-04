@@ -145,9 +145,9 @@ const scene=new T.Scene();
 // late afternoon: a low warm sun in the west, blue sky overhead fading to a hazy horizon
 const SKY=0xf2d2b0,SUN=new T.Vector3(-150,190,200).normalize();
 scene.background=new T.Color(SKY);
-scene.fog=new T.Fog(SKY,60,230);
+scene.fog=new T.Fog(SKY,25,430);
 const cam=new T.PerspectiveCamera(62,1,0.1,500);
-const hemiL=new T.HemisphereLight(0xb9d2f0,0xa88a6c,0.2);scene.add(hemiL);
+const hemiL=new T.HemisphereLight(0xb9d2f0,0x9c8468,0.12);scene.add(hemiL);
 const sunL=new T.DirectionalLight(0xffdcb4,3.1);sunL.position.copy(SUN).multiplyScalar(60);scene.add(sunL);
 function skyDome(r,ground){const g=new T.SphereGeometry(r,40,20),p=g.attributes.position,c=new Float32Array(p.count*3),hz=new T.Color(SKY),zn=new T.Color(0x4f86c9),glow=new T.Color(0xffe1b0),gr=new T.Color(ground||0x8c8478),v=new T.Vector3(),o=new T.Color();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const t=v.y;
@@ -184,7 +184,9 @@ M.railP=new T.MeshStandardMaterial({color:0xf0bf26,roughness:.42,metalness:.3});
  M.wood.bumpMap=t;M.wood.bumpScale=.003}
 M.ledge=M.conc;M.ledge2=M.conc2;M.ramp=M.conc;M.wall=M.conc2;
 M.side=concMat(darkTex);M.side.side=T.DoubleSide;
-M.slab=concMat(slabTex);M.coping=concMat(concTex,0xe2ddd3);M.grass=mat(0x5d7546);
+M.slab=concMat(slabTex);M.coping=concMat(concTex,0xe2ddd3);M.grass=mat(0x7d8664);{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#8a9a74';x.fillRect(0,0,256,256);
+ for(let i=0;i<9000;i++){const v=rnd();x.fillStyle=`hsla(${70+v*30},${30+v*25}%,${30+v*35}%,.55)`;x.fillRect(rnd()*256,rnd()*256,1,2+rnd()*4)}
+ const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(160,160);t.anisotropy=4;M.grass.map=t;M.grass.roughness=1}
 {// pool tiles under the coping
  const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#d9d4c8';g.fillRect(0,0,256,64);
  for(let x=0;x<8;x++)for(let y=0;y<2;y++){const c=rnd();g.fillStyle=`hsl(${196+c*10},${48+c*12}%,${34+c*10}%)`;g.fillRect(x*32+2,y*32+2,28,28);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x*32+3,y*32+3,26,5)}
@@ -206,13 +208,24 @@ w2.fillStyle='rgba(0,0,0,.14)';for(let y=0;y<4;y++)w2.fillRect(0,y*32+29,128,3);
 const wt=new T.CanvasTexture(wcv);wt.wrapS=wt.wrapT=T.RepeatWrapping;
 const cols=[0xb7ab9c,0x9a8a7c,0xc2b49f,0x8e8b88,0xa48f80,0x7d858e],parts=[],o=new T.Object3D(),col=new T.Color();
 const add=(geo,c)=>{o.updateMatrix();const g=geo.toNonIndexed();g.applyMatrix4(o.matrix);const n=g.attributes.position.count,cc=new Float32Array(n*3);col.set(c);for(let k=0;k<n;k++){cc[k*3]=col.r;cc[k*3+1]=col.g;cc[k*3+2]=col.b}g.setAttribute('color',new T.BufferAttribute(cc,3));parts.push(g)};
-for(let i=0;i<80;i++){const a=i/80*PI*2+rnd()*.05,r=115+rnd()*45,h=10+rnd()*36,w=7+rnd()*12,d=7+rnd()*10,c=cols[i%6],x=Math.cos(a)*r,z=Math.sin(a)*r,ry=rnd()*PI;
+for(let i=0;i<230;i++){const far=i>=110,a=(far?(i-110)/120:i/110)*PI*2+rnd()*.03,r=far?140+rnd()*70:92+rnd()*30,h=far?20+rnd()*55:9+rnd()*30,w=8+rnd()*13,d=8+rnd()*11,c=cols[i%6],x=Math.cos(a)*r,z=Math.sin(a)*r,ry=Math.round(Math.atan2(x,z)/(PI/2))*PI/2+(rnd()-.5)*.3;
   o.position.set(x,h/2,z);o.rotation.set(0,ry,0);o.scale.set(1,1,1);add(metreUV(new T.BoxGeometry(w,h,d),0,h/2,0,1/12),c);
   o.position.set(x,h+.8,z);add(metreUV(new T.BoxGeometry(w*.35,1.6,d*.3),0,0,0,0),0x6d5f66)}
 // one draw call for the whole skyline
 const pos=[],nor=[],uvs=[],cls=[];for(const g of parts){pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);uvs.push(...g.attributes.uv.array);cls.push(...g.attributes.color.array)}
 const city=new T.BufferGeometry();city.setAttribute('position',new T.Float32BufferAttribute(pos,3));city.setAttribute('normal',new T.Float32BufferAttribute(nor,3));city.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));city.setAttribute('color',new T.Float32BufferAttribute(cls,3));
-scene.add(new T.Mesh(city,new T.MeshLambertMaterial({map:wt,vertexColors:true})))}
+{const cm=new T.MeshStandardMaterial({map:wt,vertexColors:true,roughness:.85,envMapIntensity:.9});const cme=new T.Mesh(city,cm);cme.receiveShadow=true;scene.add(cme)}}
+{// the far city and hills, painted soft and hazy on a ring past the last buildings, so the view never ends in empty ground
+ const W=2048,H=256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),hz=new T.Color(SKY),c=new T.Color(),hx=k=>'#'+c.getHexString();
+ const layer=(n,hmin,hmax,base,haze,blur)=>{x.filter=`blur(${blur}px)`;c.set(base).lerp(hz,haze);x.fillStyle=hx();
+   for(let i=0;i<n;i++){const w=8+rnd()*40,h=hmin+rnd()*(hmax-hmin),px=rnd()*W;x.fillRect(px,H-24-h,w,h+24);if(px+w>W)x.fillRect(px-W,H-24-h,w,h+24)}};
+ // rolling hills furthest back
+ x.filter='blur(3px)';c.set(0x8a8f86).lerp(hz,.86);x.fillStyle=hx();x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=16)x.lineTo(px,H-70-Math.sin(px/W*PI*6)*22-Math.sin(px/W*PI*14+1)*10);x.lineTo(W,H);x.fill();
+ layer(160,30,120,0x7e7a80,.8,2.2);layer(140,20,80,0x857c74,.72,1.6);layer(110,10,50,0x8f857a,.64,1.2);
+ x.filter='none';const g=x.createLinearGradient(0,H-40,0,H);c.copy(hz);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,hx());x.fillStyle=g;x.fillRect(0,H-40,W,40);
+ const t=new T.CanvasTexture(cv);t.wrapS=T.RepeatWrapping;
+ const band=new T.Mesh(new T.CylinderGeometry(330,330,100,96,1,true).translate(0,48,0),new T.MeshBasicMaterial({map:t,transparent:true,side:T.BackSide,fog:false,depthWrite:false}));
+ band.renderOrder=-1;scene.add(band)}
 // soft dappled shadows under every tree, stretched away from the low sun (cheap decals; tree leaves never go in the shadow map)
 const treeShade=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');
   const g=x.createRadialGradient(128,128,10,128,128,126);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');
@@ -230,7 +243,7 @@ const NT=56,shadeSpots=[],trunkG=new T.CylinderGeometry(.09,.2,1,8);trunkG.trans
 const leafG=new T.IcosahedronGeometry(1,2);
 const trunks=new T.InstancedMesh(trunkG,new T.MeshLambertMaterial({color:0x5a4031}),NT*3),leaves=new T.InstancedMesh(leafG,new T.MeshLambertMaterial({color:0xffffff}),NT*7);
 const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),sc=new T.Vector3(),col=new T.Color();let ti=0,li=0;
-for(let i=0;i<NT;i++){const a=rnd()*PI*2,r=HALF+16+rnd()*40,x=Math.cos(a)*r,z=Math.sin(a)*r,H=2.6+rnd()*2.6,yaw=rnd()*PI*2;
+for(let i=0;i<NT;i++){let a,r,x,z;do{a=rnd()*PI*2;r=HALF+14+rnd()*44;x=Math.cos(a)*r;z=Math.sin(a)*r}while(Math.max(Math.abs(x),Math.abs(z))>HALF+20&&Math.max(Math.abs(x),Math.abs(z))<HALF+40);const H=2.6+rnd()*2.6,yaw=rnd()*PI*2;
   m4.compose(p.set(x,0,z),q.setFromEuler(e.set(0,yaw,0)),sc.set(1.1,H,1.1));trunks.setMatrixAt(ti++,m4);
   for(const k of [0,1]){m4.compose(p.set(x,H*.55,z),q.setFromEuler(e.set(.7,yaw+k*PI+rnd(),0,'YXZ')),sc.set(.45,1.3+rnd()*.5,.45));trunks.setMatrixAt(ti++,m4)}
   const cr=1.3+rnd()*.7;shadeSpots.push([x,z,H+.9,cr*1.25]);
@@ -488,7 +501,24 @@ for(const [x,z,w,d] of [[-30,-43,4,.6],[30,-43,4,.6],[42,-30,.6,4],[42,20,.6,4],
    if(dg.attributes.normal.getY(0)<0){const a=dg.attributes.position.array;for(let k=0;k<a.length;k+=9)for(let c=0;c<3;c++){const t=a[k+3+c];a[k+3+c]=a[k+6+c];a[k+6+c]=t}dg.computeVertexNormals()}
    addM(dg,M.pool,false)}
  {const gs=new T.Shape();gs.moveTo(-400,-400);gs.lineTo(400,-400);gs.lineTo(400,400);gs.lineTo(-400,400);gs.closePath();const hp=new T.Path();hp.moveTo(-E,-E);hp.lineTo(E,-E);hp.lineTo(E,E);hp.lineTo(-E,E);hp.closePath();gs.holes.push(hp);
-  scene.add(new T.Mesh(new T.ShapeGeometry(gs).rotateX(-PI/2).translate(0,-.03,0),M.grass))}}
+  scene.add(new T.Mesh(new T.ShapeGeometry(gs).rotateX(-PI/2).translate(0,-.03,0),M.grass))}
+ // a street with pavements all round the park, and paving under the city beyond it
+ {const sq=(a,b)=>{const g=new T.Shape();g.moveTo(-b,-b);g.lineTo(b,-b);g.lineTo(b,b);g.lineTo(-b,b);g.closePath();const h=new T.Path();h.moveTo(-a,-a);h.lineTo(a,-a);h.lineTo(a,a);h.lineTo(-a,a);h.closePath();g.holes.push(h);
+    const geo=new T.ShapeGeometry(g).rotateX(-PI/2),p=geo.attributes.position,uv=[];for(let i=0;i<p.count;i++)uv.push(p.getX(i)/4,p.getZ(i)/4);geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return geo};
+  const tex=(base,f)=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+    for(let i=0;i<3000;i++){const v=rnd();x.fillStyle=`rgba(${v<.5?0:255},${v<.5?0:255},${v<.5?0:255},${rnd()*.09})`;x.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}
+    if(f)f(x);const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
+  const R0=HALF+20,R1=R0+2.5,R2=R1+9,R3=R2+2.5;
+  const paveT=tex('#8e8981',x=>{x.fillStyle='rgba(60,50,40,.25)';for(let k=0;k<256;k+=64){x.fillRect(k,0,2,256);x.fillRect(0,k,256,2)}});
+  const asphT=tex('#4b4a4c');
+  const pave=new T.MeshStandardMaterial({map:paveT,bumpMap:paveT,bumpScale:.01,roughness:.95}),asph=new T.MeshStandardMaterial({map:asphT,roughness:.9,envMapIntensity:.4});
+  for(const [a,b,m,y] of [[R0,R1,pave,-.012],[R1,R2,asph,-.02],[R2,R3,pave,-.012],[R3,420,pave,-.025]]){const me=new T.Mesh(sq(a,b),m);me.position.y=y;me.receiveShadow=true;scene.add(me)}
+  // kerbs and a dashed centre line
+  const kerb=new T.MeshStandardMaterial({color:0xbdb6aa,roughness:.9}),line=new T.MeshBasicMaterial({color:0xe8e0c8});
+  for(const d of [R1,R2])for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=new T.Mesh(new T.BoxGeometry(sx?.25:d*2,.14,sx?d*2:.25),kerb);k.position.set(sx*d,.05,sz*d);k.receiveShadow=true;scene.add(k)}
+  const dash=new T.BoxGeometry(2.6,.005,.14),RM=(R1+R2)/2,dl=new T.InstancedMesh(dash,line,4*Math.floor(RM*2/6)),m4=new T.Matrix4(),q=new T.Quaternion(),pv=new T.Vector3(),one=new T.Vector3(1,1,1);let n=0;
+  for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]])for(let u=-RM+3;u<RM-3;u+=6){q.setFromAxisAngle(pv.set(0,1,0),sx?PI/2:0);m4.compose(sx?pv.set(sx*RM,-.012,u):pv.set(u,-.012,sz*RM),q,one);dl.setMatrixAt(n++,m4)}
+  dl.count=n;scene.add(dl)}}
 {const cv=document.createElement('canvas');cv.width=4;cv.height=64;const g=cv.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(0,0,0,.5)');gr.addColorStop(.35,'rgba(0,0,0,.2)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,4,64);
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(aoPos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(aoUv,2));geo.computeVertexNormals();
  const t=new T.CanvasTexture(cv);t.flipY=false;scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2})))}
