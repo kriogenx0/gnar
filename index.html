@@ -1028,14 +1028,17 @@ function vertLaunch(vy,h){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),n=wallN(P.
   P.vy0=Math.max(1,vy);P.lipY=P.y;P.peak=0;P.popped=false;P.hadTrick=false;P.airT=0}
 function land(){
   const imp=Math.max(0,-P.vy);endGrab();
-  if(P.trick){if(P.trick.t/P.trick.d.d<.4/forgive())return bail('Too late on the flip');finishTrick()}
+  if(P.trick){const tp=P.trick.t/P.trick.d.d;if(tp<.4/forgive())return bail('Too late on the flip');
+    // a flip caught early: the board and body finish turning over the next instant instead of snapping
+    if(tp<1){const fr=Array.isArray(P.trick.d.r)?P.trick.d.r:[0,0,0];P.settle={r:(P.lastRot||[0,0,0]).map((v,k)=>angDiff(v,fr[k])),t:0};const bs=P.trick.d.bs||0;if(bs)P.align+=angDiff(bs*ease(tp),bs)}
+    finishTrick()}
   if(!settleSpin())return bail('Landed sideways');
   // you roll away somewhere between where the board points and where you were already going
   {const off=angDiff(P.align+P.lastErr,0);P.yaw+=off*.5;P.align=off*.5;P.speed*=Math.cos(off*.5)}
   if(P.popped&&!P.hadTrick&&!chain.length){const st=STANCE[P.popStance||'Regular'];addChain(P.popStance==='Nollie'?'Nollie':st[0]+'Ollie',25*st[1])}
   if(P.vert){if(P.peak>=2.5)goal('air');if(!P.hadTrick&&!chain.length||P.peak>1.5)addChain('Air '+P.peak.toFixed(1)+' m',40+P.peak*45)}
   {const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s);P.speed=Math.max(1,P.speed*c+P.vy*s*c);P.pitch=Math.atan(s)}
-  P.state='ground';P.vy=0;P.gvy=0;P.crouch=.22+Math.min(.18,imp*.02);P.popped=false;P.vert=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
+  P.state='ground';P.vy=0;P.gvy=0;P.comp=.13+Math.min(.16,imp*.017);P.landT=0;P.popped=false;P.vert=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
   const h=holdInfo();if(h&&chain.length){startManual(h.zone);h.t.held=true}else bank()}
 function tryGrind(prevY){
   for(const s of segs){
@@ -1136,7 +1139,7 @@ function pose(dt,now){
   const inv=P.lip&&P.lip.d[5]?Math.min(1,P.lip.t*3)*Math.min(1,(2.5-P.lip.t)*4):0;body.rotation.z=inv*2.7;body.position.y=inv*1.25;
   let lift=0,rot=[0,0,0],tuck=0,armT=0,trickP=-1,popT=0;
   const air=P.state==='air';
-  if(P.trick){trickP=Math.min(1,P.trick.t/P.trick.d.d);const e=ease(trickP);lift=Math.sin(PI*trickP)*.2;rot=P.trick.d.r.map((v,k)=>v*e+(P.trick.d.wv?P.trick.d.wv[k]*Math.sin(PI*trickP):0))}
+  if(P.trick){trickP=Math.min(1,P.trick.t/P.trick.d.d);const e=ease(trickP);lift=Math.sin(PI*trickP)*.2;rot=P.trick.d.r.map((v,k)=>v*e+(P.trick.d.wv?P.trick.d.wv[k]*Math.sin(PI*trickP):0));P.settle=null}
   if(air){armT=.55;if(P.popped){const a=P.airT;tuck=Math.sin(Math.min(1,a/.7)*PI)*.26;popT=a<.1?a/.1:Math.max(0,1-(a-.1)/.22)}else tuck=.06}
   const pushing=P.state==='ground'&&P.pushing;
   pushW+=((pushing?1:0)-pushW)*Math.min(1,dt*5);if(pushW>.02)pushPh=(pushPh+dt*1.25)%1;else pushPh=0;
@@ -1145,13 +1148,17 @@ function pose(dt,now){
   if(P.man){armT=.75;tilt.rotation.z=P.man.bal*.05;rot=[0,P.man.d[4]?Math.sin(now*.008)*.55:0,P.man.d[3]]}
   P.lean+=((P.state==='ground'?steer*.22*Math.min(1,P.speed/9):0)-P.lean)*Math.min(1,dt*6);tilt.rotation.z+=(P.state==='grind'?0:P.roll)+P.lean;
   if(P.lip){armT=.8;rot=P.lip.d[2]}
-  P.crouch+=((P.grab?.42:P.man?.14:P.state==='grind'?.2:air?.1:throttle<-.35?.24:.06)-P.crouch)*Math.min(1,dt*6);
+  P.comp=(P.comp||0)*Math.max(0,1-dt*3.2);P.landT=(P.landT||0)+dt;
+  {const ct=(P.grab?.42:P.man?.14:P.state==='grind'?.2:air?.1:throttle<-.35?.24:.06)+P.comp;P.crouch+=(ct-P.crouch)*Math.min(1,dt*(ct>P.crouch?16:6))}
   P.arm+=(armT-P.arm)*Math.min(1,dt*6);
   const bail=P.state==='bail';
   if(bail){bailRot=Math.min(1,bailRot+dt*2.5);
     board.position.set(0,DECK.BASE+Math.abs(Math.sin(bailRot*5))*.35,bailRot*2.4);board.rotation.x=0;bspin.rotation.set(0,bailRot*4,bailRot*9);
     rider.rotation.z=bailRot*1.5;rider.position.set(-bailRot*.4,-bailRot*(SK?.42:.55),0)}
   else{bailRot=0;rider.rotation.z=0;rider.position.set(0,0,0);
+    {const S=P.bsm||(P.bsm={lift:0,tuck:0,pop:0}),k=Math.min(1,dt*18);S.lift+=(lift-S.lift)*k;S.tuck+=(tuck-S.tuck)*k;S.pop+=(popT-S.pop)*k;lift=S.lift;tuck=S.tuck;popT=S.pop}
+    if(P.settle&&!P.trick){const st=P.settle;st.t+=dt;const f=1-ease(Math.min(1,st.t/.16));rot=rot.map((v,k)=>v+st.r[k]*f);if(f<=0)P.settle=null}
+    P.lastRot=rot;
     board.position.set(0,DECK.BASE+lift+tuck-(P.state==='grind'?.03:0),0);board.rotation.x=-.42*popT+(P.man?P.man.d[2]+P.man.bal*.12:0);if(P.man)board.position.y+=P.man.d[3]?.1:.035;bspin.rotation.set(rot[0],rot[1],rot[2])}
   // wheels roll with your speed; trucks steer as you lean
   if(P.state==='ground')wheelRot+=(P.speed/.0278)*dt*(P.fakie?-1:1);for(const w of wheels)w.rotation.x=wheelRot;
@@ -1205,7 +1212,7 @@ function pose(dt,now){
 }
 function camera(dt){
   if(dbg.free){cam.position.set(...dbg.free[0]);cam.lookAt(...dbg.free[1]);return}
-  camYaw+=angDiff(P.yaw,camYaw)*Math.min(1,dt*(P.state==='air'?2.5:5));
+  camYaw+=angDiff(P.yaw,camYaw)*Math.min(1,dt*(P.state==='air'?2.5:Math.min(5,2.5+(P.landT||0)*5)));
   camY+=(P.y*.6+2.0-camY)*Math.min(1,dt*4);camKick*=Math.max(0,1-dt*7);
   const sx=Math.sin(camYaw),cz=Math.cos(camYaw);
   const cx=Math.max(-HALF+.6,Math.min(HALF-.6,P.x-sx*4.3)),cz2=Math.max(-HALF+.6,Math.min(HALF-.6,P.z-cz*4.3));
