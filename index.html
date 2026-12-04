@@ -717,7 +717,7 @@ function sparkUpdate(dt){
   spG.attributes.position.needsUpdate=true}
 
 // state
-const P={align:0,roll:0,lean:0,x:4,z:-32,vert:false,pushing:false,y:0,yaw:0,speed:0,vy:0,state:'ground',fakie:false,spin:0,gvy:0,trick:null,grind:null,crouch:0,arm:0,popStance:'Regular',lip:null,man:null,grab:null,lipY:0,peak:0,airT:0,target:0,pitch:0,bailT:0,popped:false,hadTrick:false};
+const P={lastErr:0,align:0,roll:0,lean:0,x:4,z:-32,vert:false,pushing:false,y:0,yaw:0,speed:0,vy:0,state:'ground',fakie:false,spin:0,gvy:0,trick:null,grind:null,crouch:0,arm:0,popStance:'Regular',lip:null,man:null,grab:null,lipY:0,peak:0,airT:0,target:0,pitch:0,bailT:0,popped:false,hadTrick:false};
 let chain=[],score=0,best=0,started=false,steer=0,throttle=0;
 try{best=+localStorage.getItem('gnar-best')||0}catch(e){}
 const scoreEl=$('score'),comboEl=$('combo'),popEl=$('pop');
@@ -773,12 +773,15 @@ function finishTrick(){const t=P.trick;if(!t)return;const st=STANCE[t.stance];
   addChain((t.late?'Late ':'')+st[0]+t.d.n,t.d.p*st[1]*(t.late?1.2:1));P.trick=null;
   if(Math.round(t.d.bs/PI)%2)P.fakie=!P.fakie;
   if(++landedTricks===8)deckEl.classList.add('learned');try{localStorage.setItem('gnar-tricks',landedTricks)}catch(e){}}
+// slower means safer: below 9 m/s the landing and balance windows open up, up to double at a standstill
+const forgive=()=>1+Math.max(0,Math.min(1,(9-P.speed)/9));
+const wobble=()=>Math.max(.3,Math.min(1.2,P.speed/9));
 function settleSpin(){const k=Math.round(P.spin/PI),err=Math.abs(P.spin-k*PI);
-  if(err>1.05)return false;
+  if(err>1.05*forgive())return false;
   if(k){const a=Math.abs(k),cab=P.popped&&/Fakie|Switch/.test(P.popStance||'');
     addChain(cab&&a===1?'Half Cab':cab&&a===2?'Full Cab':(k<0?'BS ':'FS ')+a*180,a*60*(cab?1.2:1))}
   if(k%2)P.fakie=!P.fakie;
-  P.spin=0;return true}
+  P.lastErr=P.spin-k*PI;P.spin=0;return true}
 function ollie(mul=1){
   if(P.state==='ground'){endManual(false);P.popStance=stanceNow();sfx('pop');popBoard();const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s),sn=s*c;
     if(sn>.5){vertLaunch(P.speed*sn+OLLIE*.6,P.speed*c);P.popped=true;P.popStance='Regular';return true}
@@ -831,12 +834,14 @@ function vertLaunch(vy,h){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),n=wallN(P.
   P.vy0=Math.max(1,vy);P.lipY=P.y;P.peak=0;P.popped=false;P.hadTrick=false;P.airT=0}
 function land(){
   const imp=Math.max(0,-P.vy);endGrab();
-  if(P.trick){if(P.trick.t/P.trick.d.d<.4)return bail('Too late on the flip');finishTrick()}
+  if(P.trick){if(P.trick.t/P.trick.d.d<.4/forgive())return bail('Too late on the flip');finishTrick()}
   if(!settleSpin())return bail('Landed sideways');
+  // you roll away somewhere between where the board points and where you were already going
+  {const off=angDiff(P.align+P.lastErr,0);P.yaw+=off*.5;P.align=off*.5;P.speed*=Math.cos(off*.5)}
   if(P.popped&&!P.hadTrick&&!chain.length){const st=STANCE[P.popStance||'Regular'];addChain(P.popStance==='Nollie'?'Nollie':st[0]+'Ollie',25*st[1])}
   if(P.vert){if(P.peak>=2.5)goal('air');if(!P.hadTrick&&!chain.length||P.peak>1.5)addChain('Air '+P.peak.toFixed(1)+' m',40+P.peak*45)}
   {const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s);P.speed=Math.max(1,P.speed*c+P.vy*s*c);P.pitch=Math.atan(s)}
-  P.state='ground';P.align=0;P.vy=0;P.gvy=0;P.crouch=.22+Math.min(.18,imp*.02);P.popped=false;P.vert=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
+  P.state='ground';P.vy=0;P.gvy=0;P.crouch=.22+Math.min(.18,imp*.02);P.popped=false;P.vert=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
   const h=holdInfo();if(h&&chain.length){startManual(h.zone);h.t.held=true}else bank()}
 function tryGrind(prevY){
   for(const s of segs){
@@ -848,7 +853,7 @@ function tryGrind(prevY){
     const c=Math.cos(P.yaw-s.yaw);
     if(Math.abs(c)<.5)continue;
     if(P.trick){if(P.trick.t/P.trick.d.d<.4)continue;finishTrick()}
-    if(!settleSpin()){P.spin=0}
+    if(!settleSpin()){P.spin=0}P.align=0;
     P.state='grind';endGrab();P.grind={s,dist:t,dir:c>0?1:-1,time:0,style:G5050.n,g:G5050,bal:0,bv:0,drift:(Math.random()-.5)*.4};if(s.kind==='handrail')goal('stairs');
     P.yaw=c>0?s.yaw:s.yaw+PI;P.speed=Math.max(P.speed*Math.abs(c),5.5);P.y=hh;P.vy=0;P.crouch=.25;drawCombo();sfx('lock');
     return true}
@@ -882,9 +887,9 @@ function step(dt){
     if(P.man){const m=P.man;m.t+=dt;P.pushing=false;
       m.drift=Math.max(-1,Math.min(1,m.drift+(Math.random()-.5)*dt*5*(1+m.t*.3)));
       const hi=holdInfo(),corr=hi?Math.max(-1,Math.min(1,(hi.t.y-hi.t.ly)/45)):keys.ArrowUp?1:keys.ArrowDown?-1:0;
-      m.bv+=(m.drift*(.5+m.t*.12)+m.bal*1.5-corr*2.2)*dt;m.bv*=1-dt*1.3;m.bal+=m.bv*dt;
+      m.bv+=((m.drift*(.5+m.t*.12)+m.bal*1.5)*wobble()-corr*2.2)*dt;m.bv*=1-dt*1.3;m.bal+=m.bv*dt;
       if(Math.abs(m.bal)>1){P.man=null;return bail(m.bal>0?'Tail dragged':'Nose dived')}}
-    P.pitch+=(Math.atan(s)-P.pitch)*Math.min(1,dt*18);
+    P.pitch+=(Math.atan(s)-P.pitch)*Math.min(1,dt*18);P.align*=Math.max(0,1-dt*5);
   }else if(P.state==='air'){
     P.spin-=steer*7*dt;P.airT+=dt;P.align*=Math.max(0,1-dt*4);P.roll*=Math.max(0,1-dt*5);
     const nx=P.x+Math.sin(P.yaw)*P.speed*dt,nz=P.z+Math.cos(P.yaw)*P.speed*dt,prevY=P.y;
@@ -907,7 +912,7 @@ function step(dt){
     P.x=s.ax+s.ux*g.dist;P.z=s.az+s.uz*g.dist;P.y=segH(s,g.dist);P.pitch+=(Math.atan(k)-P.pitch)*Math.min(1,dt*12);
     // balance: the needle drifts more the longer you grind; steer against it
     g.drift=Math.max(-1,Math.min(1,g.drift+(Math.random()-.5)*dt*5*(1+g.time*.35)));
-    g.bv+=(g.drift*(.45+g.time*.12)+g.bal*1.3+steer*2.1)*dt;g.bv*=1-dt*1.2;g.bal+=g.bv*dt;
+    g.bv+=((g.drift*(.45+g.time*.12)+g.bal*1.3)*wobble()+steer*2.1)*dt;g.bv*=1-dt*1.2;g.bal+=g.bv*dt;
     if(Math.abs(g.bal)>1)return bail('Fell off the rail');
     if(g.dist>s.len&&s.next&&g.dir>0){g.dist-=s.len;g.s=s.next;P.yaw=g.s.yaw;return}
     if(g.dist<0&&s.prev&&g.dir<0){g.s=s.prev;g.dist+=g.s.len;P.yaw=g.s.yaw+PI;return}
