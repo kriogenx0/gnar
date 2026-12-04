@@ -174,6 +174,17 @@ def dilate(img,ok,n=8):
 def toJpg(rgb,q=88):
     im=Image.fromarray(np.clip(rgb*255,0,255).astype(np.uint8));b=io.BytesIO();im.save(b,'JPEG',quality=q,optimize=True);return b.getvalue()
 hexc=lambda h:np.array([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
+def cavityAO(pos,tris,iters=12,depth=.012,strength=.5):
+    """ambient occlusion from shape: how far a smoothed copy of the surface sits outside each point (creases, sockets, armpits)"""
+    k=np.unique(np.round(pos*1e5).astype(np.int64),axis=0,return_inverse=True)[1].ravel();M=k.max()+1
+    wp=np.zeros((M,3));wp[k]=pos;e=np.concatenate([tris[:,[0,1]],tris[:,[1,2]],tris[:,[2,0]]]);e=np.unique(np.sort(k[e],1),axis=0)
+    deg=np.zeros(M);np.add.at(deg,e[:,0],1);np.add.at(deg,e[:,1],1)
+    fn=np.cross(pos[tris[:,1]]-pos[tris[:,0]],pos[tris[:,2]]-pos[tris[:,0]]);n=np.zeros((M,3))
+    for c in range(3):np.add.at(n,k[tris[:,c]],fn)
+    n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-12;sp=wp.copy()
+    for _ in range(iters):
+        s_=np.zeros_like(sp);np.add.at(s_,e[:,0],sp[e[:,1]]);np.add.at(s_,e[:,1],sp[e[:,0]]);sp=sp*.5+.5*s_/np.maximum(deg,1)[:,None]
+    d=((sp-wp)*n).sum(1);return (1-np.clip(d/depth,0,1)*strength)[k].astype(np.float32)
 def mix(a,b,t):return a*(1-t[:,None])+b*t[:,None]
 
 # --- skin, face and hair ---
@@ -221,6 +232,13 @@ skin=mix(skin,hairC,hm*.92)
 # knuckles and palms
 hand=(pax>.62)&(py>1.35)
 skin=mix(skin,hexc(0xd8a890)[None].repeat(len(p),0),hand*(pn[:,1]<-.5)*.35)
+# shading baked into the skin: crease occlusion, and contact shadow where the tee, sleeves and beanie meet skin
+aoV=cavityAO(P,body['I']);_,ao=attrs(body,body['I'],tid,bw,aoV[:,None]);ao=ao[:,0]
+_,colY=teeIn(px,py,pz)
+cs=sm(.03,0,py-colY)*(py>=colY)*(pax<.2)*(py>1.3)
+cs=np.maximum(cs,sm(.035,0,pax-SLEEVE)*(pax>=SLEEVE)*(py>1.28))
+cs=np.maximum(cs,sm(.022,0,beanieEdgeF(pz)-py)*(py<=beanieEdgeF(pz))*(py>1.55))
+skin=skin*(ao*(1-.38*cs))[:,None]
 img=np.zeros((S,S,3));img[ok]=np.clip(skin,0,1)
 SKIN_JPG=toJpg(dilate(img,ok,10))
 
@@ -230,7 +248,8 @@ def garmentTex(parts,S=1024):
     for m,fn,region in parts:
         tid,bw=raster(m,m['I'],S);ok,p=attrs(m,m['I'],tid,bw,P[m['src']])
         _,n=attrs(m,m['I'],tid,bw,m['N'])
-        img[ok]=np.clip(fn(p,n),0,1);al[ok]=region(p)[:,None]*1.0;okA|=ok
+        aoV=cavityAO(m['P'],m['I'],10,.015,.45);_,ao=attrs(m,m['I'],tid,bw,aoV[:,None])
+        img[ok]=np.clip(fn(p,n)*ao,0,1);al[ok]=region(p)[:,None]*1.0;okA|=ok
     return toJpg(dilate(img,okA,10)),toJpg(dilate(al,okA,4),80)
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',150)
 logo=Image.new('L',(512,512),0);d=ImageDraw.Draw(logo)
