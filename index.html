@@ -170,7 +170,21 @@ function concreteCanvas(tone,joints){const S=512,cv=document.createElement('canv
     g.lineCap='round';for(let i=0;i<3;i++){g.lineWidth=2+rnd()*3;g.strokeStyle=`rgba(25,22,20,${.18+rnd()*.15})`;g.beginPath();const x=rnd()*S,y=rnd()*S;g.moveTo(x,y);g.quadraticCurveTo(x+rnd()*160-80,y+rnd()*160-80,x+rnd()*240-120,y+rnd()*240-120);g.stroke()}}
   const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 const concTex=concreteCanvas('#aaa69f',false),slabTex=concreteCanvas('#a3a099',true),darkTex=concreteCanvas('#8f8c87',false);
-const concMat=(t,c=0xc4beb4)=>new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.016,roughnessMap:t,roughness:1.22,color:c,envMapIntensity:.45});
+// world-space wear for poured surfaces: large patches of tone, scuffed areas that are a little smoother, and fine hairline cracks,
+// all from position so the 3 m texture tile never repeats visibly
+const WEAR=`
+varying vec3 vWP;
+float hN(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hN(i),hN(i+vec2(1,0)),f.x),mix(hN(i+vec2(0,1)),hN(i+vec2(1,1)),f.x),f.y);}
+float fN(vec2 p){return vN(p)*.5+vN(p*2.1)*.25+vN(p*4.3)*.125+vN(p*8.7)*.0625;}`;
+function wear(m,amt=1){m.customProgramCacheKey=()=>'wear'+amt;m.onBeforeCompile=sh=>{
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>'+WEAR).replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 wp=vWP.xz+vWP.y*vec2(.37,.61);float big=fN(wp*.09),mid=fN(wp*.55+7.);
+    float crack=smoothstep(.012,.0,abs(fN(wp*1.3+3.)-.5))*smoothstep(.55,.7,fN(wp*.21+11.));
+    diffuseColor.rgb*=mix(1.,(.84+.3*big)*(.94+.12*mid)*(1.-.45*crack),${amt.toFixed(2)});`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    roughnessFactor=clamp(roughnessFactor*(1.08-.22*smoothstep(.55,.8,fN(vWP.xz*.35+5.))),.3,1.);`)}}
+const concMat=(t,c=0xc4beb4)=>{const m=new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.016,roughnessMap:t,roughness:1.22,color:c,envMapIntensity:.45});wear(m);return m};
 const M={conc:concMat(concTex),conc2:concMat(darkTex),pool:concMat(concTex,0xd2cec6),steel:mat(0xb9c0c8),rail:mat(0xffd23f),post:mat(0x4a3a40),rampLip:mat(0x9aa3ad),dark:mat(0x2a1a1f)};
 M.angle=new T.MeshStandardMaterial({color:0x9aa1a8,roughness:.35,metalness:.85});M.wax=new T.MeshBasicMaterial({color:0x1d1a18,transparent:true,opacity:.28,depthWrite:false});
 for(const [k,r,mt] of [['steel',.38,.85],['rail',.45,.3],['rampLip',.35,.85],['postM',.4,.7]])if(M[k]){M[k].roughness=r;M[k].metalness=mt}
@@ -186,7 +200,7 @@ M.ledge=M.conc;M.ledge2=M.conc2;M.ramp=M.conc;M.wall=M.conc2;
 M.side=concMat(darkTex);M.side.side=T.DoubleSide;
 M.slab=concMat(slabTex);M.coping=concMat(concTex,0xe2ddd3);M.grass=mat(0x7d8664);{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#8a9a74';x.fillRect(0,0,256,256);
  for(let i=0;i<9000;i++){const v=rnd();x.fillStyle=`hsla(${70+v*30},${30+v*25}%,${30+v*35}%,.55)`;x.fillRect(rnd()*256,rnd()*256,1,2+rnd()*4)}
- const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(160,160);t.anisotropy=4;M.grass.map=t;M.grass.roughness=1}
+ const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(160,160);t.anisotropy=4;M.grass.map=t;M.grass.roughness=1;wear(M.grass,.9)}
 {// pool tiles under the coping
  const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#d9d4c8';g.fillRect(0,0,256,64);
  for(let x=0;x<8;x++)for(let y=0;y<2;y++){const c=rnd();g.fillStyle=`hsl(${196+c*10},${48+c*12}%,${34+c*10}%)`;g.fillRect(x*32+2,y*32+2,28,28);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x*32+3,y*32+3,26,5)}
@@ -199,7 +213,7 @@ function metreUV(geo,ox=0,oy=0,oz=0,k=1/3){const p=geo.attributes.position,n=geo
 
 // perimeter wall + skyline
 for(const [x,z,w,d] of [[0,HALF+.4,HALF*2+1.6,.8],[0,-HALF-.4,HALF*2+1.6,.8],[HALF+.4,0,.8,HALF*2],[-HALF-.4,0,.8,HALF*2]]){
-  const m=new T.Mesh(metreUV(new T.BoxGeometry(w,1.1,d),x,0,z),M.wall);m.position.set(x,.55,z);scene.add(m)}
+  const m=new T.Mesh(metreUV(RB(w,1.1,d,.05,4),x,0,z),M.wall);m.position.set(x,.55,z);scene.add(m)}
 {// city blocks with window grids
 const wcv=document.createElement('canvas');wcv.width=wcv.height=128;const w2=wcv.getContext('2d');
 w2.fillStyle='#fff';w2.fillRect(0,0,128,128);
@@ -214,7 +228,7 @@ for(let i=0;i<230;i++){const far=i>=110,a=(far?(i-110)/120:i/110)*PI*2+rnd()*.03
 // one draw call for the whole skyline
 const pos=[],nor=[],uvs=[],cls=[];for(const g of parts){pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);uvs.push(...g.attributes.uv.array);cls.push(...g.attributes.color.array)}
 const city=new T.BufferGeometry();city.setAttribute('position',new T.Float32BufferAttribute(pos,3));city.setAttribute('normal',new T.Float32BufferAttribute(nor,3));city.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));city.setAttribute('color',new T.Float32BufferAttribute(cls,3));
-{const cm=new T.MeshStandardMaterial({map:wt,vertexColors:true,roughness:.85,envMapIntensity:.9});const cme=new T.Mesh(city,cm);cme.receiveShadow=true;scene.add(cme)}}
+{const cm=new T.MeshStandardMaterial({map:wt,vertexColors:true,roughness:.85,envMapIntensity:.9});wear(cm,.6);const cme=new T.Mesh(city,cm);cme.receiveShadow=true;scene.add(cme)}}
 {// the far city and hills, painted soft and hazy on a ring past the last buildings, so the view never ends in empty ground
  const W=2048,H=256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),hz=new T.Color(SKY),c=new T.Color(),hx=k=>'#'+c.getHexString();
  const layer=(n,hmin,hmax,base,haze,blur)=>{x.filter=`blur(${blur}px)`;c.set(base).lerp(hz,haze);x.fillStyle=hx();
@@ -240,8 +254,12 @@ const treeShade=(()=>{const cv=document.createElement('canvas');cv.width=cv.heig
 const cartoonTrees=[];
 {// trees: tapered trunks with two limbs and a layered canopy, instanced so phones draw them in 2 calls
 const NT=56,shadeSpots=[],trunkG=new T.CylinderGeometry(.09,.2,1,8);trunkG.translate(0,.5,0);
-const leafG=new T.IcosahedronGeometry(1,2);
-const trunks=new T.InstancedMesh(trunkG,new T.MeshLambertMaterial({color:0x5a4031}),NT*3),leaves=new T.InstancedMesh(leafG,new T.MeshLambertMaterial({color:0xffffff}),NT*7);
+const leafG=new T.IcosahedronGeometry(1,3);{const p=leafG.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.18*Math.sin(v.x*7.1+v.y*3.3)*Math.sin(v.z*6.7-v.y*5.1);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}leafG.computeVertexNormals()}
+// clumps of individual leaves instead of smooth balls
+const leafT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');
+  for(let i=0;i<900;i++){const v=150+rnd()*105|0;x.fillStyle=`rgb(${v*.85|0},${v},${v*.75|0})`;x.save();x.translate(rnd()*256,rnd()*256);x.rotate(rnd()*PI*2);x.beginPath();x.ellipse(0,0,7+rnd()*4,3+rnd()*1.5,0,0,PI*2);x.fill();x.restore()}
+  const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,2);return t})();
+const trunks=new T.InstancedMesh(trunkG,new T.MeshLambertMaterial({color:0x5a4031}),NT*3),leaves=new T.InstancedMesh(leafG,new T.MeshStandardMaterial({color:0xffffff,map:leafT,alphaTest:.5,side:T.DoubleSide,roughness:.75,envMapIntensity:.6}),NT*7);
 const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),sc=new T.Vector3(),col=new T.Color();let ti=0,li=0;
 for(let i=0;i<NT;i++){let a,r,x,z;do{a=rnd()*PI*2;r=HALF+14+rnd()*44;x=Math.cos(a)*r;z=Math.sin(a)*r}while(Math.max(Math.abs(x),Math.abs(z))>HALF+20&&Math.max(Math.abs(x),Math.abs(z))<HALF+40);const H=2.6+rnd()*2.6,yaw=rnd()*PI*2;
   m4.compose(p.set(x,0,z),q.setFromEuler(e.set(0,yaw,0)),sc.set(1.1,H,1.1));trunks.setMatrixAt(ti++,m4);
@@ -325,15 +343,22 @@ function aoStrip(ax,az,bx,bz,nx,nz,y=0,wd=.6){const p=[[ax,az,0],[bx,bz,0],[bx+n
   for(const k of [0,1,2,0,2,3]){const q=p[k];aoPos.push(q[0],y+.006,q[1]);aoUv.push(.5,q[2])}}
 function aoRect(cx,cz,w,d,y=0,wd=.6){const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;
   aoStrip(x0,z1,x1,z1,0,1,y,wd);aoStrip(x1,z0,x0,z0,0,-1,y,wd);aoStrip(x1,z1,x1,z0,1,0,y,wd);aoStrip(x0,z0,x0,z1,-1,0,y,wd)}
+// a box with rounded edges (radius r): nothing poured or cut in the real world has knife-sharp corners
+function RB(w,h,d,r=.03,n=6){const g=new T.BoxGeometry(1,1,1,n,n,n),p=g.attributes.position,nm=g.attributes.normal,H=[w/2,h/2,d/2],v=[0,0,0],q=[0,0,0];r=Math.min(r,w/2-.001,h/2-.001,d/2-.001);
+  const map=(c,hh)=>{const a=Math.abs(c)*2,sg=Math.sign(c);return a>.999?sg*hh:n===6&&a>.6?sg*(hh-.3*r):a>.3?sg*(hh-r):0};
+  for(let i=0;i<p.count;i++){v[0]=map(p.getX(i),H[0]);v[1]=map(p.getY(i),H[1]);v[2]=map(p.getZ(i),H[2]);let l=0;
+    for(let k=0;k<3;k++){const c=Math.max(-H[k]+r,Math.min(H[k]-r,v[k]));q[k]=v[k]-c;v[k]=c;l+=q[k]*q[k]}
+    l=Math.sqrt(l);if(l>1e-6){for(let k=0;k<3;k++){v[k]+=q[k]/l*r}nm.setXYZ(i,q[0]/l,q[1]/l,q[2]/l)}else for(let k=0;k<3;k++)v[k]+=q[k];p.setXYZ(i,v[0],v[1],v[2])}
+  return g}
 function addBox(cx,cz,w,d,h,m,grind=true){
   boxes.push({cx,cz,w,d,h});
-  addM(metreUV(new T.BoxGeometry(w,h-.05,d).translate(cx,(h-.05)/2,cz)),m);
-  addM(metreUV(new T.BoxGeometry(w+.05,.05,d+.05).translate(cx,h-.025,cz)),M.pool);
+  addM(metreUV(RB(w,h-.05,d,.025).translate(cx,(h-.05)/2,cz)),m);
+  addM(metreUV(RB(w+.05,.055,d+.05,.022,4).translate(cx,h-.027,cz)),M.pool);
   aoRect(cx,cz,w,d);
   if(!grind)return;
   const edges=d>=w?[[cx-w/2,cz-d/2,cx-w/2,cz+d/2],[cx+w/2,cz-d/2,cx+w/2,cz+d/2]]:[[cx-w/2,cz-d/2,cx+w/2,cz-d/2],[cx-w/2,cz+d/2,cx+w/2,cz+d/2]];
   for(const [ax,az,bx,bz] of edges){addSeg(ax,az,bx,bz,h,'ledge');
-    addM(new T.BoxGeometry(Math.abs(bx-ax)+.07,.055,Math.abs(bz-az)+.07).translate((ax+bx)/2,h-.02,(az+bz)/2),M.angle,false);
+    addM(RB(Math.abs(bx-ax)+.07,.055,Math.abs(bz-az)+.07,.008,4).translate((ax+bx)/2,h-.02,(az+bz)/2),M.angle,false);
     const wx=new T.PlaneGeometry(Math.abs(bx-ax)||.12,Math.abs(bz-az)||.12).rotateX(-PI/2).translate((ax+bx)/2+(d>=w?Math.sign(cx-ax)*.08:0),h+.003,(az+bz)/2+(d>=w?0:Math.sign(cz-az)*.08));addM(wx,M.wax,false)}
 }
 // wedges: banks and kickers (h0 = 0) and hubba ledges (h0 > 0). height runs from h0 to h1 along the facing direction ang
@@ -379,7 +404,7 @@ function addQuarter(cx,cz,ang,len,R,H,deck,o={}){
   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(pos,3));sg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));sg.setIndex(idx);sg.computeVertexNormals();
   addM(place(sg),M.pool);
-  if(deck>.05)addM(place(metreUV(new T.BoxGeometry(len,H,deck+.02).translate(0,H/2,w+deck/2-.01),cx,0,cz)),M.conc2);
+  if(deck>.05)addM(place(metreUV(RB(len,H,deck+.02,.03).translate(0,H/2,w+deck/2-.01),cx,0,cz)),M.conc2);
   // back wall under the curve
   addM(place(metreUV(new T.PlaneGeometry(len,H).rotateY(PI).translate(0,H/2,w+deck-.005))),M.side);
   const sh=new T.Shape();sh.moveTo(0,0);for(let i=0;i<=N;i++){const f=phiMax*i/N;sh.lineTo(R*Math.sin(f),R*(1-Math.cos(f)))}sh.lineTo(w+deck,H);sh.lineTo(w+deck,0);sh.closePath();
@@ -488,7 +513,7 @@ addBank(8,-25,6,3.5,1.2,-PI/2,2);addBank(28,-25,6,3.5,1.2,PI/2,2);
 addKicker(37,-14,2.6,3,.9,0);
 // park props: benches and planters around the edge
 for(const [x,z,w,d] of [[-30,-43,4,.6],[30,-43,4,.6],[42,-30,.6,4],[42,20,.6,4],[-43,-20,.6,4],[-43,10,.6,4],[10,43,4,.6],[40,43,4,.6]]){addBox(x,z,w,d,.45,M.conc2,false);
-  for(let k=-1;k<=1;k++)addM(new T.BoxGeometry(w>d?w+.1:.14,.035,w>d?.14:d+.1).translate(x+(w>d?0:k*.17),.468,z+(w>d?k*.17:0)),M.wood)}
+  for(let k=-1;k<=1;k++)addM(RB(w>d?w+.1:.14,.035,w>d?.14:d+.1,.008,4).rotateY((rnd()-.5)*.012).translate(x+(w>d?0:k*.17),.468,z+(w>d?k*.17:0)),M.wood)}
 
 // ground: poured slabs with the bowls cut out
 {const E=HALF+.8,sh=new T.Shape();sh.moveTo(-E,-E);sh.lineTo(E,-E);sh.lineTo(E,E);sh.lineTo(-E,E);sh.closePath();
@@ -511,11 +536,11 @@ for(const [x,z,w,d] of [[-30,-43,4,.6],[30,-43,4,.6],[42,-30,.6,4],[42,20,.6,4],
   const R0=HALF+20,R1=R0+2.5,R2=R1+9,R3=R2+2.5;
   const paveT=tex('#8e8981',x=>{x.fillStyle='rgba(60,50,40,.25)';for(let k=0;k<256;k+=64){x.fillRect(k,0,2,256);x.fillRect(0,k,256,2)}});
   const asphT=tex('#4b4a4c');
-  const pave=new T.MeshStandardMaterial({map:paveT,bumpMap:paveT,bumpScale:.01,roughness:.95}),asph=new T.MeshStandardMaterial({map:asphT,roughness:.9,envMapIntensity:.4});
+  const pave=new T.MeshStandardMaterial({map:paveT,bumpMap:paveT,bumpScale:.01,roughness:.95}),asph=new T.MeshStandardMaterial({map:asphT,roughness:.9,envMapIntensity:.4});wear(pave);wear(asph,.8);
   for(const [a,b,m,y] of [[R0,R1,pave,-.012],[R1,R2,asph,-.02],[R2,R3,pave,-.012],[R3,420,pave,-.025]]){const me=new T.Mesh(sq(a,b),m);me.position.y=y;me.receiveShadow=true;scene.add(me)}
   // kerbs and a dashed centre line
   const kerb=new T.MeshStandardMaterial({color:0xbdb6aa,roughness:.9}),line=new T.MeshBasicMaterial({color:0xe8e0c8});
-  for(const d of [R1,R2])for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=new T.Mesh(new T.BoxGeometry(sx?.25:d*2,.14,sx?d*2:.25),kerb);k.position.set(sx*d,.05,sz*d);k.receiveShadow=true;scene.add(k)}
+  for(const d of [R1,R2])for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=new T.Mesh(RB(sx?.25:d*2,.14,sx?d*2:.25,.04,4),kerb);k.position.set(sx*d,.05,sz*d);k.receiveShadow=true;scene.add(k)}
   const dash=new T.BoxGeometry(2.6,.005,.14),RM=(R1+R2)/2,dl=new T.InstancedMesh(dash,line,4*Math.floor(RM*2/6)),m4=new T.Matrix4(),q=new T.Quaternion(),pv=new T.Vector3(),one=new T.Vector3(1,1,1);let n=0;
   for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]])for(let u=-RM+3;u<RM-3;u+=6){q.setFromAxisAngle(pv.set(0,1,0),sx?PI/2:0);m4.compose(sx?pv.set(sx*RM,-.012,u):pv.set(u,-.012,sz*RM),q,one);dl.setMatrixAt(n++,m4)}
   dl.count=n;scene.add(dl)}}
