@@ -118,7 +118,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
   <h1>Gnar Shredz</h1>
   <ul>
     <li><b>Left thumb:</b> drag to steer. Up goes faster, down brakes.</li>
-    <li><b>Flick the board:</b> tap it to ollie, flick it to flip. Where you start picks the family: tail for street flips, middle for tech, nose for old school. Flick further for doubles and triples.</li>
+    <li><b>Flick the board:</b> tap it to ollie. Flick left for a kickflip, right for a heelflip, down for a shove-it, up for a frontside shove-it, and diagonally to mix a flip with a shove-it (varial, hardflip, inward heel). Flick further for doubles, tre flips and lasers. Start the flick in the middle for tech tricks or on the nose for old school.</li>
     <li><b>Stance:</b> the Stance button switches nollie on and off. Rolling backwards makes it fakie or switch.</li>
     <li><b>Grind:</b> ollie onto a rail, ledge or coping. Flick to switch grinds, tap to pop off.</li>
     <li><b>Bowls and ramps:</b> hold up to pump, ride up the wall to launch an air, and come in at an angle to carve. Roll over the spine to transfer.</li>
@@ -819,21 +819,21 @@ const P2=2*PI,L=(n,p,d,r,o={})=>({n,p,d,r:r||[0,0,0],bs:o.bs||0,wv:o.wv||null});
 const ROWS={
  tail:{name:'Street',t:[
   {s:'Heelflip',l:[L('Heelflip',100,.44,[0,0,P2]),L('Double Heelflip',230,.6,[0,0,2*P2]),L('Triple Heelflip',420,.74,[0,0,3*P2])]},
-  {s:'Laser',l:[L('Laser Flip',260,.54,[0,-P2,P2]),L('Double Laser Flip',540,.7,[0,-P2,2*P2])]},
-  {s:'Impossible',l:[L('Impossible',150,.46,[P2,0,0]),L('Double Impossible',330,.62,[2*P2,0,0])]},
-  {s:'Tre Flip',l:[L('Tre Flip',260,.54,[0,P2,-P2]),L('Double Tre Flip',540,.7,[0,P2,-2*P2])]},
+  {s:'Varial Heel',l:[L('Varial Heelflip',180,.5,[0,-PI,P2]),L('Laser Flip',260,.56,[0,-P2,P2]),L('Double Laser Flip',540,.7,[0,-P2,2*P2])]},
+  {s:'FS Shove-It',l:[L('FS Pop Shove-It',90,.4,[0,-PI,0]),L('FS 360 Shove-It',190,.52,[0,-P2,0]),L('FS 540 Shove-It',330,.66,[0,-3*PI,0])]},
+  {s:'Hardflip',l:[L('Hardflip',220,.5,[0,-PI,-P2],{wv:[.8,0,0]}),L('360 Hardflip',340,.6,[0,-P2,-P2]),L('Double Hardflip',460,.68,[0,-PI,-2*P2],{wv:[.8,0,0]})]},
   {s:'Kickflip',l:[L('Kickflip',100,.44,[0,0,-P2]),L('Double Kickflip',230,.6,[0,0,-2*P2]),L('Triple Kickflip',420,.74,[0,0,-3*P2])]},
-  {s:'Varial Kick',l:[L('Varial Kickflip',180,.5,[0,PI,-P2]),L('Nightmare Flip',380,.66,[0,PI,-2*P2])]},
+  {s:'Varial Kick',l:[L('Varial Kickflip',180,.5,[0,PI,-P2]),L('Tre Flip',260,.56,[0,P2,-P2]),L('Double Tre Flip',540,.7,[0,P2,-2*P2])]},
   {s:'Shove-It',l:[L('Pop Shove-It',80,.4,[0,PI,0]),L('360 Shove-It',180,.52,[0,P2,0]),L('540 Shove-It',320,.66,[0,3*PI,0])]},
-  {s:'Varial Heel',l:[L('Varial Heelflip',180,.5,[0,-PI,P2]),L('Daydream Flip',380,.66,[0,-PI,2*P2])]}]},
+  {s:'Inward Heel',l:[L('Inward Heelflip',200,.5,[0,PI,P2]),L('360 Inward Heelflip',340,.62,[0,P2,P2])]}]},
  mid:{name:'Tech',t:[
-  {s:'Inward Heel',l:[L('Inward Heelflip',200,.5,[0,PI,P2]),L('360 Inward Heelflip',340,.62,[0,P2,P2])]},
   {s:'Bigspin Heel',l:[L('Bigspin Heelflip',300,.56,[0,PI,P2],{bs:PI}),L('Gazelle Spin',380,.64,[0,PI,0],{bs:P2})]},
+  {s:'Impossible',l:[L('Impossible',150,.46,[P2,0,0]),L('Double Impossible',330,.62,[2*P2,0,0])]},
   {s:'Dolphin',l:[L('Dolphin Flip',230,.5,[-P2,0,0]),L('Front Foot Impossible',320,.6,[-P2,PI,0])]},
   {s:'Bigspin Flip',l:[L('Bigspin Flip',300,.56,[0,PI,-P2],{bs:PI}),L('Gazelle Flip',500,.68,[0,PI,-P2],{bs:P2})]},
-  {s:'Hardflip',l:[L('Hardflip',220,.5,[0,-PI,-P2],{wv:[.8,0,0]}),L('Double Hardflip',460,.66,[0,-PI,-2*P2],{wv:[.8,0,0]})]},
-  {s:'360 Hardflip',l:[L('360 Hardflip',340,.6,[0,-P2,-P2]),L('Sex Change',260,.58,[0,P2,0],{bs:-PI})]},
-  {s:'FS Shove',l:[L('FS Pop Shove-It',90,.4,[0,-PI,0]),L('FS 360 Shove-It',190,.52,[0,-P2,0]),L('FS 540 Shove-It',330,.66,[0,-3*PI,0])]},
+  {s:'Nightmare',l:[L('Nightmare Flip',380,.66,[0,PI,-2*P2]),L('Double Nightmare',620,.78,[0,PI,-3*P2])]},
+  {s:'Sex Change',l:[L('Sex Change',260,.58,[0,P2,0],{bs:-PI}),L('360 Sex Change',420,.68,[0,P2,0],{bs:-P2})]},
+  {s:'Daydream',l:[L('Daydream Flip',380,.66,[0,-PI,2*P2]),L('Double Daydream',620,.78,[0,-PI,3*P2])]},
   {s:'Bigspin',l:[L('Bigspin',200,.52,[0,PI,0],{bs:PI}),L('Double Bigspin',420,.68,[0,P2,0],{bs:P2})]}]},
  nose:{name:'Old school',t:[
   {s:'Boneless',l:[L('Boneless',120,.55,0,{wv:[-.7,0,.35]}),L('Fastplant',140,.55,0,{wv:[.7,0,.35]})]},
@@ -1164,15 +1164,17 @@ function pose(dt,now){
     else if(trickP>=0){feet[i].copy(m.position).applyEuler(board.rotation).add(board.position);feet[i].y+=.1*Math.sin(PI*trickP);if(i===0)feet[i].x+=-.12*Math.sin(PI*Math.min(1,trickP*2));fyaw[i]=m.userData.yaw}
     else{toRider(m,feet[i]);fyaw[i]=m.userData.yaw}}
   // push: back foot paddles along the ground on the toe side, front foot turns to face the nose
+  // riding fakie the tail leads, so the push mirrors: the tail foot stays on and turns to face the tail, the nose foot pushes
+  const sg=P.fakie?-1:1,sf=P.fakie?1:0,pf=1-sf;
   if(pushW>.01&&!bail){const ph=pushPh,onG=ph<.55,u=onG?ph/.55:(ph-.55)/.45;
     const pz=onG?.12-.6*u:-.48+.6*u,py=onG?.075:.075+Math.sin(u*PI)*.12;
-    feet[1].lerp(tmp[2].set(-.2,py,pz),pushW);fyaw[0]+=1.15*pushW;fyaw[1]+=1.1*pushW}
+    feet[pf].lerp(tmp[2].set(-.2,py,sg*pz+feet[sf].z-sg*.165),pushW);fyaw[sf]+=sg*1.15*pushW;fyaw[pf]+=sg*1.1*pushW}
   // pelvis + torso
   const midZ=(feet[0].z+feet[1].z)/2,pushDip=pushW*(.1+.05*Math.sin(pushPh*PI*2));
   pelvis.position.set(.02-pushW*.06,DECK.BASE+DECK.T+.07+.8-P.crouch-pushDip+(bail?0:0),bail?0:pushW>.01?feet[0].z-.12*pushW+midZ*(1-pushW)-(feet[0].z-.12)*0:midZ);
-  if(pushW>.01)pelvis.position.z=midZ*(1-pushW)+(feet[0].z-.1)*pushW;
-  pelvis.rotation.y=pushW*.9+(air?-.15*P.spin:0);
-  chest.rotation.z=.12+P.crouch*.8+pushW*.25+tuck*.6+(P.grab?.25:0);chest.rotation.y=-pushW*.2;
+  if(pushW>.01)pelvis.position.z=midZ*(1-pushW)+(feet[sf].z-sg*.1)*pushW;
+  pelvis.rotation.y=sg*pushW*.9+(air?-.15*P.spin:0);
+  chest.rotation.z=.12+P.crouch*.8+pushW*.25+tuck*.6+(P.grab?.25:0);chest.rotation.y=-sg*pushW*.2;
   chest.rotation.x=P.state==='grind'?Math.sin(now*.006)*.08:0;
   // look over the front shoulder toward the nose, and down at the board during flips and grabs
   {const look=bail?0:(P.fakie?-.75:.75)*(1-pushW*.5),down=bail?0:trickP>=0||P.grab?.35:air?.15:P.man?.2:.08;
@@ -1183,7 +1185,7 @@ function pose(dt,now){
     const hip=SK?SK.joint('thigh',i,V()):toRider(hipMk[i],V());
     const ank=ik(hip,feet[i],SK?SK.L.th:LIMB.th,SK?SK.L.sh:LIMB.sh,POLE_K[i].clone().applyAxisAngle(new T.Vector3(0,1,0),fyaw[i]*.5),thighs[i],shins[i],null,knees[i]).clone();
     shoes[i].position.copy(ank);
-    if(!bail&&trickP<0&&!(i===1&&pushW>.3)){_q.copy(board.quaternion).multiply(bspin.quaternion);_q2.setFromAxisAngle(tmp[5].set(0,1,0),fyaw[i]);shoes[i].quaternion.copy(_q).multiply(_q2)}
+    if(!bail&&trickP<0&&!(i===pf&&pushW>.3)){_q.copy(board.quaternion).multiply(bspin.quaternion);_q2.setFromAxisAngle(tmp[5].set(0,1,0),fyaw[i]);shoes[i].quaternion.copy(_q).multiply(_q2)}
     else shoes[i].quaternion.setFromAxisAngle(tmp[5].set(0,1,0),fyaw[i]);
     if(SK)SK.limb('thigh','calf',i,hip,knees[i].position,ank,shoes[i].quaternion);
     // arms
@@ -1324,7 +1326,7 @@ function frame(now){
   pose(dt,now);camera(dt);renderer.render(scene,cam);
   requestAnimationFrame(frame)}
 camYaw=P.yaw;requestAnimationFrame(frame);
-const dbg={scene,cam,renderer};window.__gnar={dbg,P,flick,ollie,go,respawn,startLip,startGrab,bail,ROWS,GR,setNollie:v=>nollieOn=v,get chain(){return chain},get score(){return score}};
+const dbg={scene,cam,renderer};window.__gnar={dbg,P,flick,ollie,go,respawn,startLip,startGrab,bail,shoes,ROWS,GR,setNollie:v=>nollieOn=v,get chain(){return chain},get score(){return score}};
 }}
 </script>
 
