@@ -17,6 +17,10 @@ Run locally: open `index.html` in a browser, or `docker build -t gnar . && docke
 - Mouse: drag on the skateboard pad the same way.
 - Keyboard: arrows steer, Space ollies, Z X C V A S D F flick tricks, 1 2 3 pick street/tech/old school, Shift for doubles, N toggles nollie. Hold Q to grab, manual or stall (Shift+Q for nose), Up/Down to balance a manual.
 
+## The skater
+
+A smooth-skinned rider: the CC0 MakeHuman base body on the CC0 Mesh2Motion skeleton, from the shared model library. `tools/build_skater.py` paints the skin, face and eyes in code, grows the tee, work pants and beanie from the body surface, and writes `models/skater.glb`; `tools/embed_skater.py` puts it inline in `index.html` so the page still works as a single file. The game's own IK (feet on the board, hands, look direction) drives the skeleton every frame. The shoes are a lofted vulcanised skate shoe with a painted upper.
+
 ## The park
 
 A concrete park in three parts. North: a deep pool with tile and pool coping, a mellow bowl beside it and a mini ramp. Middle: a street plaza with a raised stage (six-stair with two handrails, a hubba and a bank down, bank up the back), a funbox with a flat bar and down rail, manual pads, ledges, a flat bar and a round rail. South: a long quarter pipe, a spine and a bank to bank.
