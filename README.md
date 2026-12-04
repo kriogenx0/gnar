@@ -17,6 +17,12 @@ Run locally: open `index.html` in a browser, or `docker build -t gnar . && docke
 - Mouse: drag on the skateboard pad the same way.
 - Keyboard: arrows steer, Space ollies, Z X C V A S D F flick tricks, 1 2 3 pick street/tech/old school, Shift for doubles, N toggles nollie. Hold Q to grab, manual or stall (Shift+Q for nose), Up/Down to balance a manual.
 
+## The park
+
+A concrete park in three parts. North: a deep pool with tile and pool coping, a mellow bowl beside it and a mini ramp. Middle: a street plaza with a raised stage (six-stair with two handrails, a hubba and a bank down, bank up the back), a funbox with a flat bar and down rail, manual pads, ledges, a flat bar and a round rail. South: a long quarter pipe, a spine and a bank to bank.
+
+Bowl walls steer you downhill as you carve. Coping grinds carry on round the whole bowl. The trees, trash cans and utility boxes are loaded from `models/` (see `models/ATTRIBUTIONS.md`).
+
 ## Scoring
 
 Tricks, spins, grabs, grinds and manuals chain into a combo until you touch down without a manual; the combo is worth its total times the number of tricks. Repeating the same trick in one combo scores less each time. The Goals button lists ten challenges; progress is saved in the browser.
