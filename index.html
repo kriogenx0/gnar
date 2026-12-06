@@ -482,7 +482,14 @@ function wallN(x,z){for(const b of bowls){if(rrSD(b,x,z)<b.w+.3)return bowlN(b,x
 function atLip(x0,z0,x1,z1){for(const q of trans){const u0=(x0-q.cx)*q.s+(z0-q.cz)*q.c,u1=(x1-q.cx)*q.s+(z1-q.cz)*q.c,v=(x1-q.cx)*q.c-(z1-q.cz)*q.s;
   if(Math.abs(v)<=q.len/2&&u0<=q.w&&u1>q.w-.02)return true}
   for(const b of bowls){if(rrSD(b,x0,z0)<=b.w&&rrSD(b,x1,z1)>b.w-.02)return true}return false}
-const slopeAt=(x,z,dx,dz,e=.03)=>(surf(x+dx*e,z+dz*e)-surf(x-dx*e,z-dz*e))/(2*e);
+// slope along (dx,dz). The ground is a height field, so the side of a box or ledge is a jump in height, not a slope:
+// a one-sided slope steeper than any transition (the deep pool tops out near 5.6) is a wall, and the slope comes
+// from the side the point is on instead. Otherwise standing at the foot of a ledge read as a near-vertical slope
+// and the skater tipped up and rode the wall's side.
+const WALL_S=6.5;
+function slopeAt(x,z,dx,dz,e=.03){const a=surf(x-dx*e,z-dz*e),m=surf(x,z),b=surf(x+dx*e,z+dz*e),l=(m-a)/e,r=(b-m)/e;
+  if(Math.abs(l)<WALL_S&&Math.abs(r)<WALL_S)return (l+r)/2;
+  return Math.abs(l)<WALL_S?l:Math.abs(r)<WALL_S?r:0}
 function surfStatic(x,z){let h=NO;
   for(const b of bowls){const v=bowlH(b,x,z);if(v>NO){h=v;break}}
   let o=NO;
@@ -1358,7 +1365,7 @@ function frame(now){
   pose(dt,now);camera(dt);renderer.render(scene,cam);
   requestAnimationFrame(frame)}
 camYaw=P.yaw;requestAnimationFrame(frame);
-const dbg={scene,cam,renderer};window.__gnar={dbg,P,flick,ollie,go,respawn,startLip,startGrab,bail,shoes,ROWS,GR,setNollie:v=>nollieOn=v,get chain(){return chain},get score(){return score}};
+const dbg={scene,cam,renderer};window.__gnar={dbg,P,slopeAt,step,surf,flick,ollie,go,respawn,startLip,startGrab,bail,shoes,ROWS,GR,setNollie:v=>nollieOn=v,get chain(){return chain},get score(){return score}};
 }}
 </script>
 
