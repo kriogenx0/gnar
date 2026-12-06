@@ -1,6 +1,6 @@
 # Gnar Shredz
 
-Arcade skateboard flip-trick game in the browser (three.js). Live at https://gnar.kriogenx.com.
+Arcade skateboard flip-trick game in the browser (three.js). Live at https://gnar.danceparty.games.
 
 The whole game is `index.html`. It's served by nginx (`Dockerfile`, `nginx.conf`) and deployed on Coolify.
 
