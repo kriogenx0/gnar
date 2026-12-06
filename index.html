@@ -27,7 +27,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 #stick{left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(42,26,31,.18);display:grid;place-items:center;font:700 13px Rubik,sans-serif;text-shadow:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.75)}
 #stick span{position:absolute;color:rgba(255,255,255,.9)}
-#deck{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:200px;height:250px;perspective:700px;transform-origin:100% 100%;text-shadow:none}
+#deck{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:200px;height:250px;perspective:700px;transform-origin:100% 100%;transform:scale(1.25);text-shadow:none}
 #deck .bd{position:absolute;left:64px;top:15px;width:72px;height:220px;transform-style:preserve-3d}
 #deck .face{position:absolute;inset:0;border-radius:36px;border:3px solid #d9b98c;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 14px rgba(42,26,31,.35)}
 #deck .grip{background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px) 0 0/4px 4px,#262626}
@@ -38,8 +38,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 #deck .lb:empty{display:none}
 #deck .lb.hit{background:var(--coral)}
 #deck .row{position:absolute;left:0;right:0;border-radius:30px;transition:background .15s}
-#deck[data-row=nose] .row.nose,#deck[data-row=mid] .row.mid{background:rgba(255,210,63,.16)}
-#deck .row.nose{top:0;height:36%}#deck .row.mid{top:36%;height:28%;border-radius:0;border-top:1px dashed rgba(255,255,255,.25);border-bottom:1px dashed rgba(255,255,255,.25)}
+#deck .row.nt{top:0;height:22%}#deck .row.ni{top:22%;height:28%;border-radius:0;border-top:1px dashed rgba(255,255,255,.25)}#deck .row.ti{top:50%;height:28%;border-radius:0;border-top:1px solid rgba(255,255,255,.3);border-bottom:1px dashed rgba(255,255,255,.25)}#deck .row.tt{bottom:0;height:22%}
+#deck[data-z=nt] .row.nt,#deck[data-z=ni] .row.ni,#deck[data-z=ti] .row.ti,#deck[data-z=tt] .row.tt,#deck[data-z=on] .os.n,#deck[data-z=ot] .os.t{background:rgba(255,210,63,.22)}
+#deck .grip i b{display:block;font-weight:500;font-size:10px;color:rgba(255,210,63,.75)}
+#deck .os{position:absolute;left:48px;width:10px;height:96px;border-radius:5px;border:1px dashed rgba(255,255,255,.35);transition:background .15s}
+#deck .os.r{left:142px}#deck .os.n{top:20px}#deck .os.t{bottom:20px}
 #deck.learned .lb{opacity:.45}
 #fdot{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,210,63,.35);pointer-events:none;opacity:0;transition:opacity .15s}
 .btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));height:40px;min-width:40px;padding:0 12px;border:0;border-radius:20px;background:rgba(42,26,31,.45);color:#fff;font:700 13px Rubik,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
@@ -47,9 +50,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 .btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #goals{right:calc(112px + env(safe-area-inset-right,0px))}
 #tricks{right:calc(214px + env(safe-area-inset-right,0px))}
-#stance{right:calc(298px + env(safe-area-inset-right,0px))}
-#stance::before{content:'Stance';font-weight:500;opacity:.7}
-#stance.on{background:var(--coral)}
 #tpanel{position:fixed;inset:calc(58px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 12px calc(12px + env(safe-area-inset-left,0px));overflow:auto;background:rgba(42,26,31,.92);border-radius:14px;padding:12px 16px;font:500 13px/1.35 Rubik,sans-serif;color:#fff;z-index:6;columns:15em;column-gap:22px}
 #tpanel h2{margin:0 0 6px;font:400 15px Bungee,Rubik,sans-serif;color:var(--sun);break-after:avoid}
 #tpanel section{break-inside:avoid;margin-bottom:12px}
@@ -93,23 +93,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 #go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--coral)}
 @media (orientation:portrait){
 #score{font-size:22px}
-#stance,#tricks,#goals{top:calc(58px + env(safe-area-inset-top,0px))}
+#tricks,#goals{top:calc(58px + env(safe-area-inset-top,0px))}
 #goals{right:calc(12px + env(safe-area-inset-right,0px))}
 #tricks{right:calc(122px + env(safe-area-inset-right,0px))}
-#stance{right:calc(196px + env(safe-area-inset-right,0px))}
 #combo{top:calc(108px + env(safe-area-inset-top,0px));width:calc(100vw - 24px)}
 #toast{top:calc(150px + env(safe-area-inset-top,0px))}
 #tpanel{top:calc(106px + env(safe-area-inset-top,0px));columns:auto}
 #gpanel{top:calc(106px + env(safe-area-inset-top,0px));max-height:calc(100% - 130px)}
 #start ul{grid-template-columns:1fr;font-size:14px;line-height:1.3}
 #start h1{font-size:clamp(34px,11vw,56px)}
-#deck{right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:scale(.78)}
+#deck{right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:scale(1.02)}
 #stick{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:108px;height:108px}
 #bal.v{right:calc(172px + env(safe-area-inset-right,0px));bottom:calc(170px + env(safe-area-inset-bottom,0px));height:130px}
 #bal.h{width:150px;margin-left:-75px;bottom:calc(270px + env(safe-area-inset-bottom,0px))}
 }
-@media (orientation:portrait) and (max-width:360px){#stance::before{display:none}#tricks{right:calc(118px + env(safe-area-inset-right,0px))}#stance{right:calc(190px + env(safe-area-inset-right,0px))}}
-@media (max-height:420px){#bal.v{right:calc(196px + env(safe-area-inset-right,0px));bottom:calc(50px + env(safe-area-inset-bottom,0px));height:140px}#start ul{font-size:12px;line-height:1.3;margin:4px 0 8px;max-width:900px}#start h1{font-size:34px}#go{padding:8px 28px;font-size:19px}#deck{transform:scale(.82)}#stick{width:104px;height:104px}}
+@media (orientation:portrait) and (max-width:360px){#deck{right:calc(8px + env(safe-area-inset-right,0px));transform:scale(.9)}}
+@media (max-height:330px){#deck{transform:scale(.9)!important}}
+@media (max-height:420px){#bal.v{right:calc(196px + env(safe-area-inset-right,0px));bottom:calc(50px + env(safe-area-inset-bottom,0px));height:140px}#start ul{font-size:12px;line-height:1.3;margin:4px 0 8px;max-width:900px}#start h1{font-size:34px}#go{padding:8px 28px;font-size:19px}#deck{transform:scale(1)}#stick{width:104px;height:104px}}
 </style>
 
 <canvas id="c"></canvas><div id="vig"></div>
@@ -118,13 +118,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
 <div class="hud" id="combo"></div>
 <div class="hud" id="pop"></div>
 <div class="hud" id="stick"><span style="top:6px">faster</span><span style="bottom:6px">brake</span><span style="left:8px">◀</span><span style="right:8px">▶</span><div id="knob"></div></div>
-<div class="hud" id="deck"><div class="bd"><div class="face grip"><span class="row nose"></span><span class="row mid"></span><i style="top:12px">old school</i><span class="bolt" style="top:26%"></span><i style="top:46%">tech</i><span class="bolt" style="top:72%"></span><i style="bottom:12px">street</i></div><div class="face art"></div></div><div class="hint" id="hint"></div></div>
+<div class="hud" id="deck"><div class="bd"><div class="face grip"><span class="row nt"></span><span class="row ni"></span><span class="row ti"></span><span class="row tt"></span><i style="top:9px">nose<b id="stN">nollie</b></i><span class="bolt" style="top:26%"></span><i style="top:36%">tech</i><i style="top:58%">tech</i><span class="bolt" style="top:72%"></span><i style="bottom:9px">tail<b id="stT">regular</b></i></div><div class="face art"></div></div><span class="os l n" title="old school"></span><span class="os r n" title="old school"></span><span class="os l t" title="old school"></span><span class="os r t" title="old school"></span><div class="hint" id="hint"></div></div>
 <div id="fdot"></div>
 <button class="btn" id="reset" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
 <button class="btn" id="snd"></button>
 <button class="btn" id="goals" aria-expanded="false">Goals 0/10</button>
 <button class="btn" id="tricks" aria-expanded="false">Tricks</button>
-<button class="btn" id="stance">Regular</button>
 <div id="tpanel" hidden></div>
 <div id="gpanel" hidden><h2>Goals</h2><ul id="glist"></ul></div>
 <div class="hud" id="toast"></div>
@@ -134,8 +133,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
   <h1>Gnar Shredz</h1>
   <ul>
     <li><b>Left thumb:</b> drag to steer. Up goes faster, down brakes.</li>
-    <li><b>Flick the board:</b> tap it to ollie. Flick left for a kickflip, right for a heelflip, down for a shove-it, up for a frontside shove-it, and diagonally to mix a flip with a shove-it (varial, hardflip, inward heel). Flick further for doubles, tre flips and lasers. Start the flick in the middle for tech tricks or on the nose for old school.</li>
-    <li><b>Stance:</b> the Stance button switches nollie on and off. Rolling backwards makes it fakie or switch.</li>
+    <li><b>Flick the board:</b> tap it to ollie. Flick left for a kickflip, right for a heelflip, down for a shove-it, up for a frontside shove-it, and diagonally to mix a flip with a shove-it (varial, hardflip, inward heel). Flick further for doubles, tre flips and lasers. Start on the tip of the tail or nose for street tricks, a little further in for tech, or just beside the board for old school.</li>
+    <li><b>Stance:</b> start on the tail for a regular trick, on the nose for nollie. Rolling backwards, the tail gives fakie and the nose gives switch.</li>
     <li><b>Grind:</b> ollie onto a rail, ledge or coping. Flick to switch grinds. Tap anywhere on the board pad (or flick the grind you're already in) to pop off.</li>
     <li><b>Bowls and ramps:</b> hold up to pump, ride up the wall to launch an air, and come in at an angle to carve. Roll over the spine to transfer.</li>
     <li><b>In the air:</b> steer to spin 180s and 360s. Land straight or bail.</li>
@@ -842,12 +841,12 @@ const SH_EXT=24;sunL.castShadow=true;sunL.shadow.mapSize.set(TOUCH?1024:2048,TOU
 scene.traverse(o=>{if(o.isMesh&&o.geometry.type!=='CircleGeometry'&&!o.castShadow)o.receiveShadow=true});
 
 // tricks
-// every flip, by the pad row you start on and the flick direction (0 right, 1 up-right ... 6 down, 7 down-right).
+// every flip, by the family you start in (street: tip of the tail or nose, tech: further in, old school: beside the board) and the flick direction (0 right, 1 up-right ... 6 down, 7 down-right).
 // each entry lists its levels: a normal flick, then longer flicks for doubles and triples.
 // r: board [pitch, yaw, roll]; bs: body spin (odd half turns switch your stance); wv: a wave of the board that settles back
 const P2=2*PI,L=(n,p,d,r,o={})=>({n,p,d,r:r||[0,0,0],bs:o.bs||0,wv:o.wv||null});
 const ROWS={
- tail:{name:'Street',t:[
+ street:{name:'Street',t:[
   {s:'Heelflip',l:[L('Heelflip',100,.44,[0,0,P2]),L('Double Heelflip',230,.6,[0,0,2*P2]),L('Triple Heelflip',420,.74,[0,0,3*P2])]},
   {s:'Varial Heel',l:[L('Varial Heelflip',180,.5,[0,-PI,P2]),L('Laser Flip',260,.56,[0,-P2,P2]),L('Double Laser Flip',540,.7,[0,-P2,2*P2])]},
   {s:'FS Shove-It',l:[L('FS Pop Shove-It',90,.4,[0,-PI,0]),L('FS 360 Shove-It',190,.52,[0,-P2,0]),L('FS 540 Shove-It',330,.66,[0,-3*PI,0])]},
@@ -856,7 +855,7 @@ const ROWS={
   {s:'Varial Kick',l:[L('Varial Kickflip',180,.5,[0,PI,-P2]),L('Tre Flip',260,.56,[0,P2,-P2]),L('Double Tre Flip',540,.7,[0,P2,-2*P2])]},
   {s:'Shove-It',l:[L('Pop Shove-It',80,.4,[0,PI,0]),L('360 Shove-It',180,.52,[0,P2,0]),L('540 Shove-It',320,.66,[0,3*PI,0])]},
   {s:'Inward Heel',l:[L('Inward Heelflip',200,.5,[0,PI,P2]),L('360 Inward Heelflip',340,.62,[0,P2,P2])]}]},
- mid:{name:'Tech',t:[
+ tech:{name:'Tech',t:[
   {s:'Bigspin Heel',l:[L('Bigspin Heelflip',300,.56,[0,PI,P2],{bs:PI}),L('Gazelle Spin',380,.64,[0,PI,0],{bs:P2})]},
   {s:'Impossible',l:[L('Impossible',150,.46,[P2,0,0]),L('Double Impossible',330,.62,[2*P2,0,0])]},
   {s:'Dolphin',l:[L('Dolphin Flip',230,.5,[-P2,0,0]),L('Front Foot Impossible',320,.6,[-P2,PI,0])]},
@@ -865,7 +864,7 @@ const ROWS={
   {s:'Sex Change',l:[L('Sex Change',260,.58,[0,P2,0],{bs:-PI}),L('360 Sex Change',420,.68,[0,P2,0],{bs:-P2})]},
   {s:'Daydream',l:[L('Daydream Flip',380,.66,[0,-PI,2*P2]),L('Double Daydream',620,.78,[0,-PI,3*P2])]},
   {s:'Bigspin',l:[L('Bigspin',200,.52,[0,PI,0],{bs:PI}),L('Double Bigspin',420,.68,[0,P2,0],{bs:P2})]}]},
- nose:{name:'Old school',t:[
+ old:{name:'Old school',t:[
   {s:'Boneless',l:[L('Boneless',120,.55,0,{wv:[-.7,0,.35]}),L('Fastplant',140,.55,0,{wv:[.7,0,.35]})]},
   {s:'Pressure',l:[L('Pressure Flip',220,.52,[0,PI,P2],{wv:[.4,0,0]}),L('360 Pressure Flip',340,.62,[0,P2,P2],{wv:[.4,0,0]})]},
   {s:'Ollie North',l:[L('Ollie North',90,.5,0,{wv:[.45,0,0]}),L('Ollie South',110,.5,0,{wv:[-.45,0,0]})]},
@@ -883,11 +882,10 @@ const GR={
  mid:{6:G_('50-50 Grind',[0,0,0]),4:G_('Boardslide',[0,0,0],H,1.1),0:G_('Lipslide',[0,0,0],-H,1.3),2:G_('Darkslide',[0,0,PI],0,1.8)}};
 const G5050=GR.mid[6];
 // the flick pad: a top-down board; each label sits in the direction you flick it
-const deckEl=$('deck'),bdEl=deckEl.querySelector('.bd'),lbs=ROWS.tail.t.map((t,k)=>{const e=document.createElement('span');e.className='lb';
+const deckEl=$('deck'),bdEl=deckEl.querySelector('.bd'),lbs=ROWS.street.t.map((t,k)=>{const e=document.createElement('span');e.className='lb';
   e.style.left=(100+86*Math.cos(k*PI/4))+'px';e.style.top=(125-114*Math.sin(k*PI/4))+'px';deckEl.append(e);return e});
-function setMap(grind,row){lbs.forEach((e,k)=>{const g=GR[row][k];e.textContent=grind?(g?g.n.replace(' Grind',''):''):ROWS[row].t[k].s});
-  deckEl.dataset.row=row}
-setMap(false,'tail');let mapKey='',landedTricks=0;
+function setMap(grind,key){lbs.forEach((e,k)=>{const g=grind&&GR[key][k];e.textContent=grind?(g?g.n.replace(' Grind',''):''):ROWS[key].t[k].s})}
+setMap(false,'street');let mapKey='',landedTricks=0;
 try{landedTricks=+localStorage.getItem('gnar-tricks')||0}catch(e){}
 if(landedTricks>=8)deckEl.classList.add('learned');
 function flashLabel(k){const e=lbs[k];if(!e)return;e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),260)}
@@ -975,11 +973,11 @@ function drawTricks(){const A='→↗↑↖←↙↓↘',el=$('tpanel'),esc=x=>S
   const sec=(h,p,rows)=>`<section><h2>${h}</h2>${p?`<p>${p}</p>`:''}<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table></section>`;
   const Z={nose:'Nose','tail':'Tail','toe-f':'Toe front','toe-m':'Toe middle','toe-b':'Toe back','heel-f':'Heel front','heel-m':'Heel middle','heel-b':'Heel back'};
   let h='<button class="x">Close</button>';
-  for(const [k,where] of [['tail','Start a flick on the tail half, or anywhere off the board'],['mid','Start in the middle of the board'],['nose','Start on the nose']]){const R=ROWS[k];
+  for(const [k,where] of [['street','Start on the tip of the tail or nose, or anywhere off the pad'],['tech','Start on the tail or nose a little further in, toward the bolts'],['old','Start just beside the board, next to the tail or nose']]){const R=ROWS[k];
     h+=sec(R.name+' flips',where+'. Flick further for the next one.',R.t.map((e,i)=>[A[i],esc(e.l[0].n)+(e.l.length>1?' <small>· '+e.l.slice(1).map(x=>esc(x.n)).join(' · ')+'</small>':'')]))}
-  h+=sec('Stance','Tap Stance for nollie. Roll backwards for fakie; both together is switch.',[['Regular','×1'],['Nollie','×1.3'],['Fakie','×1.2'],['Switch','×1.4'],['Late','Flip on the way down ×1.2']]);
+  h+=sec('Stance','Every flick and tap starts on the tail or the nose. Riding backwards flips it: the tail is fakie and the nose is switch.',[['Regular','Tail, rolling forwards ×1'],['Nollie','Nose, rolling forwards ×1.3'],['Fakie','Tail, rolling backwards ×1.2'],['Switch','Nose, rolling backwards ×1.4'],['Late','Flip on the way down ×1.2']]);
   h+=sec('Spins','Steer in the air. Right is backside, left is frontside.',[['180','BS 180 · FS 180 · Half Cab from fakie'],['360','BS 360 · FS 360 · Full Cab from fakie'],['540+','Keep steering']]);
-  for(const [k,n] of [['mid','Middle row'],['tail','Tail row'],['nose','Nose row']])h+=sec('Grinds · '+n,k==='mid'?'Land on a rail, ledge or coping for a 50-50, then flick to switch.':'',Object.entries(GR[k]).map(([i,g])=>[A[i],esc(g.n)]));
+  for(const [k,n] of [['mid','tech zone or beside the board'],['tail','tip of the tail'],['nose','tip of the nose']])h+=sec('Grinds · '+n,k==='mid'?'Land on a rail, ledge or coping for a 50-50, then flick to switch. Where you start the flick picks the grind.':'',Object.entries(GR[k]).map(([i,g])=>[A[i],esc(g.n)]));
   h+=sec('Grabs','Hold the board in the air. Slide your finger to tweak.',Object.entries(GRABS).map(([z,g])=>[Z[z],esc(g[0])+' <small>· '+esc(g[1])+'</small>']));
   h+=sec('Manuals','Hold the board while rolling. Slide up or down to balance.',Object.entries(MANS).map(([z,g])=>[Z[z],esc(g[0])]));
   h+=sec('Lip tricks','Hold the board as you reach the top of a ramp. Let go to drop back in.',Object.entries(LIPS).map(([z,g])=>[Z[z],esc(g[0])]));
@@ -989,10 +987,9 @@ $('tpanel').addEventListener('click',e=>{if(e.target.closest('.x')||e.target===$
 $('goals').addEventListener('click',()=>{const p=$('gpanel');p.hidden=!p.hidden;$('goals').setAttribute('aria-expanded',String(!p.hidden))});
 $('gpanel').addEventListener('click',()=>{$('gpanel').hidden=true;$('goals').setAttribute('aria-expanded','false')});
 
-// stance: Nollie toggle plus riding fakie gives regular, nollie, fakie or switch
-let nollieOn=false;
+// stance: the end you start on (tail or nose) plus riding fakie gives regular, nollie, fakie or switch
 const STANCE={Regular:['',1],Nollie:['Nollie ',1.3],Fakie:['Fakie ',1.2],Switch:['Switch ',1.4]};
-const stanceNow=()=>P.fakie?(nollieOn?'Switch':'Fakie'):(nollieOn?'Nollie':'Regular');
+const stanceFor=end=>end==='nose'?(P.fakie?'Switch':'Nollie'):(P.fakie?'Fakie':'Regular');
 function startTrick(row,i,lvl){const e=ROWS[row].t[i];lvl=Math.min(lvl,e.l.length-1);const d=e.l[lvl];
   P.trick={d,t:0,row,i,lvl,stance:P.popped?P.popStance:'Regular',late:P.vy<-1&&P.airT>.2};P.hadTrick=true;animBoard(d.r,d.d);sfx('flick')}
 // a flick that keeps going turns the flip into a double, then a triple
@@ -1011,18 +1008,18 @@ function settleSpin(){const k=Math.round(P.spin/PI),err=Math.abs(P.spin-k*PI);
     addChain(cab&&a===1?'Half Cab':cab&&a===2?'Full Cab':(k<0?'BS ':'FS ')+a*180,a*60*(cab?1.2:1))}
   if(k%2)P.fakie=!P.fakie;
   P.lastErr=P.spin-k*PI;P.spin=0;return true}
-function ollie(mul=1){
-  if(P.state==='ground'){endManual(false);P.popStance=stanceNow();sfx('pop');popBoard();const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s),sn=s*c;
+function ollie(mul=1,end='tail'){
+  if(P.state==='ground'){endManual(false);P.popStance=stanceFor(end);sfx('pop');popBoard();const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s),sn=s*c;
     if(sn>.5){vertLaunch(P.speed*sn+OLLIE*.6,P.speed*c);P.popped=true;P.popStance='Regular';return true}
     P.vy=P.speed*sn+OLLIE*mul;P.speed*=c;P.state='air';P.popped=true;P.hadTrick=false;P.airT=0;return true}
-  if(P.state==='grind'){endGrind();sfx('pop');popBoard();P.popStance=stanceNow();P.vy=OLLIE*.85*mul;P.state='air';P.popped=true;P.hadTrick=false;P.airT=0;return true}
+  if(P.state==='grind'){endGrind();sfx('pop');popBoard();P.popStance=stanceFor(end);P.vy=OLLIE*.85*mul;P.state='air';P.popped=true;P.hadTrick=false;P.airT=0;return true}
   return false}
 function flick(sector,o={}){
   if(!started||P.state==='bail'||P.state==='lip')return;
-  const row=o.row||'tail';flashLabel(sector);
-  if(P.state==='grind'){const g=GR[row][sector];if(g&&g!==P.grind.g){P.grind.g=g;P.grind.style=g.n;P.grind.hop=1;drawCombo();sfx('lock')}else ollie(o.pop||1);return}
-  if(P.state==='ground')ollie(o.pop||1);
-  if(P.state==='air'&&!P.trick&&!P.grab)startTrick(row,sector,o.lvl||0)}
+  const fam=o.fam||'street',row=o.row||'tail';flashLabel(sector);
+  if(P.state==='grind'){const g=GR[row][sector];if(g&&g!==P.grind.g){P.grind.g=g;P.grind.style=g.n;P.grind.hop=1;drawCombo();sfx('lock')}else ollie(o.pop||1,o.end);return}
+  if(P.state==='ground')ollie(o.pop||1,o.end);
+  if(P.state==='air'&&!P.trick&&!P.grab)startTrick(fam,sector,o.lvl||0)}
 function endGrind(){const g=P.grind;if(!g)return;P.grind=null;addChain(g.style,grindPts(g));if(g.time>=3)goal('grind')}
 // grabs: hold the board in the air. 8 spots on the pad; slide the held finger to tweak it into the second grab
 // [grab, tweaked grab, hand (0 front, 1 back), hand spot on the board, tweak board turn]
@@ -1031,10 +1028,10 @@ const GRABS={nose:['Nose Grab','Rocket Air',0,[0,.03,.36],[-.55,0,0]],tail:['Tai
  'heel-f':['Melon','Method',0,[.11,.02,.06],[.3,0,-.6]],'heel-m':['Lien','Judo',0,[.11,.02,-.05],[-.3,.35,0]],'heel-b':['Stalefish','Madonna',1,[.11,.02,-.15],[-.4,0,-.4]]};
 function startGrab(zone){const g=GRABS[zone]||GRABS['toe-m'];P.grab={n:g[0],tn:g[1],hand:g[2],at:g[3],tw:g[4],t:0,tweak:false,tk:0};sfx('lock')}
 function endGrab(){const g=P.grab;if(!g)return;P.grab=null;if(g.t<.08)return;addChain(g.tweak?g.tn:g.n,(80+g.t*240)*(g.tweak?1.5:1));if(g.t>=1)goal('grab')}
-// manuals: hold the board on the ground; slide toward the nose or tail to balance
+// manuals: hold the board on the ground; slide toward the nose or tail to balance (the middle of the board, or off it, is a plain manual)
 // [name, points x, board pitch, board roll, swing]
-const MANS={nose:['Nose Manual',1.2,.24,0],tail:['Manual',1,-.24,0],'toe-f':['One-Foot Nose Manual',1.5,.24,0],'toe-m':['Primo',1.8,0,H],'toe-b':['One-Foot Manual',1.4,-.24,0],
- 'heel-f':['Truckstand',1.8,-.8,0],'heel-m':['Casper',1.7,-.3,PI],'heel-b':['Spacewalk',1.5,-.24,0,1]};
+const MANS={nose:['Nose Manual',1.2,.24,0],tail:['Manual',1,-.24,0],'toe-f':['One-Foot Nose Manual',1.5,.24,0],'toe-b':['One-Foot Manual',1.4,-.24,0],
+ 'heel-f':['Truckstand',1.8,-.8,0],'heel-b':['Spacewalk',1.5,-.24,0,1]};
 function startManual(zone){const d=MANS[zone]||MANS.tail;P.man={d,nose:d[2]>0,t:0,bal:(Math.random()-.5)*.2,bv:0,drift:(Math.random()-.5)*.6}}
 function endManual(doBank){const m=P.man;if(!m)return;P.man=null;if(m.t>.25)addChain(m.d[0],(50+m.t*150)*m.d[1]);if(m.t>=3)goal('manual');if(doBank)bank()}
 // lip tricks: hold the board as you reach the top of a ramp. [name, comes back fakie, board pose, body turn, points, upside down]
@@ -1286,10 +1283,13 @@ const pad=$('pad'),knob=$('knob'),stickEl=$('stick');
 const touches=new Map();
 const fdot=$('fdot');
 pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(err){}if(started)audioInit();
-  const left=e.clientX<innerWidth*.45,r=bdEl.getBoundingClientRect(),onBoard=e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-10&&e.clientY<r.bottom+10;
+  const r=bdEl.getBoundingClientRect(),dr=deckEl.getBoundingClientRect(),left=e.clientX<innerWidth*.45&&e.clientX<dr.left,inY=e.clientY>r.top-10&&e.clientY<r.bottom+10,onBoard=e.clientX>r.left-24&&e.clientX<r.right+24&&inY;
   const ry=(e.clientY-r.top)/r.height,side=e.clientX>r.left+r.width/2?'toe':'heel';
+  // flicks: the end you start on picks the stance, how far in picks the family, just beside the board is old school
+  const onDeck=e.clientX>r.left-.1*r.width&&e.clientX<r.right+.1*r.width&&inY,beside=!onDeck&&inY&&e.clientX>dr.left-8&&e.clientX<dr.right+8,near=onDeck||beside,
+    end=near&&ry<.5?'nose':'tail',fam=beside?'old':onDeck&&ry>.22&&ry<.78?'tech':'street';
   const t={left,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),v:0,fired:false,t0:performance.now(),held:false,lvl:0,
-    row:!onBoard||ry>.64?'tail':ry<.36?'nose':'mid',
+    end,fam,row:fam==='street'?end:'mid',
     zone:!onBoard?'toe-m':ry<.2?'nose':ry>.8?'tail':side+(ry<.4?'-f':ry<.6?'-m':'-b')};
   touches.set(e.pointerId,t);
   if(!left){fdot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;fdot.style.opacity=1}});
@@ -1304,11 +1304,11 @@ pad.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(!t)re
     else if(!t.fired&&dd>26&&(!t.held||t.v>1.4)){t.fired=true;t.held=false;t.ft=now;fireFlick(t,dx,dy)}
     else if(t.fired&&t.lvl<1&&now-t.ft<320&&dd>125){t.lvl=1;upgradeTrick(1)}
     else if(t.fired&&t.lvl<2&&now-t.ft<450&&dd>230){t.lvl=2;upgradeTrick(2)}}});
-function fireFlick(t,dx,dy){const v=t.v;flick(sector(dx,dy),{row:t.row,lvl:t.lvl,pop:Math.max(.9,Math.min(1.15,.86+v*.14))})}
+function fireFlick(t,dx,dy){const v=t.v;flick(sector(dx,dy),{fam:t.fam,row:t.row,end:t.end,lvl:t.lvl,pop:Math.max(.9,Math.min(1.15,.86+v*.14))})}
 const release=e=>{const t=touches.get(e.pointerId);if(!t)return;touches.delete(e.pointerId);
   if(t.left){steer=0;throttle=0;knob.style.transform=''}
   else{fdot.style.opacity=0;
-    if(!t.fired&&(!t.held||P.state==='grind')){const dx=e.clientX-t.x,dy=e.clientY-t.y;if(Math.hypot(dx,dy)<26||P.state==='grind'){if(started)ollie(1)}else fireFlick(t,dx,dy)}}};
+    if(!t.fired&&(!t.held||P.state==='grind')){const dx=e.clientX-t.x,dy=e.clientY-t.y;if(Math.hypot(dx,dy)<26||P.state==='grind'){if(started)ollie(1,t.end)}else fireFlick(t,dx,dy)}}};
 pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
 // a still finger on the right side for a moment counts as holding the board
 function holdInfo(){const now=performance.now();
@@ -1319,27 +1319,28 @@ function holdUpdate(){if(!started)return;const h=holdInfo();
   else if(P.grab&&!h)endGrab();
   if(P.state==='ground'&&!P.man&&h&&P.speed>1.5){startManual(h.zone);h.t.held=true}
   else if(P.man&&!h)endManual(true)}
-let stanceTxt='';const stanceEl=$('stance');stanceEl.addEventListener('click',()=>{nollieOn=!nollieOn});
+let stanceTxt='',zoneTxt='';const stN=$('stN'),stT=$('stT');
 const balEl=$('bal'),balI=balEl.querySelector('i'),hintEl=$('hint');let hintTxt='';
 function hudUpdate(dt){
   const b=P.man?P.man.bal:P.grind?P.grind.bal:null,v=!!P.man;
   balEl.className=b===null?(balEl.classList.contains('v')?'v':'h'):(v?'v':'h')+' on'+(Math.abs(b)>.7?' warn':'');
   if(b!==null)balI.style[v?'top':'left']=(50+b*46)+'%';
   let ft=null;for(const t of touches.values())if(!t.left&&!t.held&&!t.fired){ft=t;break}
-  const ht=!started?'':ft&&P.state!=='grind'?ROWS[ft.row].name+' row · flick further for doubles':P.state==='grind'?'Steer to balance · flick to switch · tap to pop off':P.man?P.man.d[0]+' · slide up/down to balance':P.state==='lip'?P.lip.d[0]+' · let go to drop in':P.state==='air'?(P.grab?(P.grab.tweak?P.grab.tn:P.grab.n+' · slide to tweak'):'Hold to grab'):P.state==='ground'?'Hold: manual, or stall at a lip':'';
-  const mk=(P.state==='grind'?'g':'f')+(ft?ft.row:'tail');if(mk!==mapKey){mapKey=mk;setMap(mk[0]==='g',mk.slice(1))}
-  const sn=stanceNow();if(sn!==stanceTxt){stanceTxt=sn;stanceEl.textContent=sn;stanceEl.classList.toggle('on',sn!=='Regular')}
+  const ht=!started?'':ft&&P.state!=='grind'?stanceFor(ft.end)+' · '+ROWS[ft.fam].name+' · flick further for doubles':P.state==='grind'?'Steer to balance · flick to switch · tap to pop off':P.man?P.man.d[0]+' · slide up/down to balance':P.state==='lip'?P.lip.d[0]+' · let go to drop in':P.state==='air'?(P.grab?(P.grab.tweak?P.grab.tn:P.grab.n+' · slide to tweak'):'Hold to grab'):P.state==='ground'?'Hold: manual, or stall at a lip':'';
+  const gr=P.state==='grind',mk=gr?'g'+(ft?ft.row:'mid'):'f'+(ft?ft.fam:'street');if(mk!==mapKey){mapKey=mk;setMap(gr,mk.slice(1))}
+  const z=!ft?'':ft.fam==='old'?'o'+ft.end[0]:ft.end[0]+(ft.fam==='tech'?'i':'t');if(z!==zoneTxt){zoneTxt=z;deckEl.dataset.z=z}
+  const sn=P.fakie?'f':'r';if(sn!==stanceTxt){stanceTxt=sn;stN.textContent=P.fakie?'switch':'nollie';stT.textContent=P.fakie?'fakie':'regular'}
   if(ht!==hintTxt){hintTxt=ht;hintEl.textContent=ht}
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.classList.remove('on')}}
 function sector(dx,dy){return ((Math.round(Math.atan2(-dy,dx)/(PI/4))%8)+8)%8}
 const keys={};
-const KEYMAP={z:4,x:0,c:6,v:2,a:5,s:7,d:3,f:1};// 1 2 3 pick the row, Shift = double, n = nollie; q held: grab/manual/lip (Shift for nose)
-let keyRow='tail',keyZone='tail';
+const KEYMAP={z:4,x:0,c:6,v:2,a:5,s:7,d:3,f:1};// 1 2 3 pick street, tech or old school, Shift = double, n = start on the nose; q held: grab/manual/lip (Shift for nose)
+let keyFam='street',keyEnd='tail',keyZone='tail';
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();keys[e.key]=true;
-  if(e.key===' '){e.preventDefault();if(!started)go();else ollie()}
-  else if(k==='1'||k==='2'||k==='3'){keyRow=['tail','mid','nose'][+k-1];keyZone=['tail','toe-m','heel-m'][+k-1]}
-  else if(k==='n')nollieOn=!nollieOn;
-  else if(k in KEYMAP)flick(KEYMAP[k],{row:keyRow,lvl:e.shiftKey?1:0})});
+  if(e.key===' '){e.preventDefault();if(!started)go();else ollie(1,keyEnd)}
+  else if(k==='1'||k==='2'||k==='3'){keyFam=['street','tech','old'][+k-1];keyZone=['tail','toe-m','heel-m'][+k-1]}
+  else if(k==='n')keyEnd=keyEnd==='nose'?'tail':'nose';
+  else if(k in KEYMAP)flick(KEYMAP[k],{fam:keyFam,end:keyEnd,row:keyFam==='street'?keyEnd:'mid',lvl:e.shiftKey?1:0})});
 addEventListener('keyup',e=>{keys[e.key]=false});
 function keyInput(){if(touches.size)return;
   const s=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),t=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);
@@ -1396,7 +1397,7 @@ function frame(now){
   pose(dt,now);camera(dt);renderer.render(scene,cam);
   requestAnimationFrame(frame)}
 camYaw=P.yaw;requestAnimationFrame(frame);
-const dbg={scene,cam,renderer};window.__gnar={dbg,P,segs,slopeAt,step,surf,flick,ollie,go,respawn,startLip,startGrab,bail,shoes,ROWS,GR,setNollie:v=>nollieOn=v,get chain(){return chain},get score(){return score}};
+const dbg={scene,cam,renderer};window.__gnar={dbg,P,segs,slopeAt,step,surf,flick,ollie,go,respawn,startLip,startGrab,bail,shoes,ROWS,GR,stanceFor,get chain(){return chain},get score(){return score}};
 }}
 </script>
 
