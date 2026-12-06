@@ -8,7 +8,7 @@ Run locally: open `index.html` in a browser, or `docker build -t gnar . && docke
 
 ## Controls
 
-- Touch: left thumb steers (up = faster, down = brake). Right thumb flicks the on-screen skateboard: tap to ollie, flick in 8 directions for flip tricks.
+- Touch (portrait or landscape): left thumb steers (up = faster, down = brake). Right thumb flicks the on-screen skateboard: tap to ollie, flick in 8 directions for flip tricks.
 - Where the flick starts picks the trick family. Tail half (or off the board): street flips (kickflip, heelflip, tre, laser, impossible, varials, shove-its). Middle: tech (inward heel, hardflip, 360 hardflip, bigspins, gazelles, dolphin, FS shove-its, sex change). Nose: old school (boneless, fastplant, no comply, caveman, casper, pressure, hospital, ghetto bird, body varials, ollie north/south). Keep the flick going further for the double and triple versions. The pad labels switch to the row under your thumb.
 - Stance button toggles nollie. Rolling backwards is fakie; nollie while fakie is switch. Flips on the way down count as late. Spins out of fakie are cabs.
 - While grinding, flicks switch the grind or slide; the row picks the set (middle: 50-50, boardslide, lipslide, darkslide; tail: 5-0, smith, feeble, tailslide, bluntslide, willy, salad, suski; nose: nosegrind, crooked, overcrook, noseslide, nosebluntslide).
