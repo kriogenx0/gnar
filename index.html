@@ -135,7 +135,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#ffc58a;color:#fff;fon
     <li><b>Left thumb:</b> drag to steer. Up goes faster, down brakes.</li>
     <li><b>Flick the board:</b> tap it to ollie. Flick left for a kickflip, right for a heelflip, down for a shove-it, up for a frontside shove-it, and diagonally to mix a flip with a shove-it (varial, hardflip, inward heel). Flick further for doubles, tre flips and lasers. Start on the tip of the tail or nose for street tricks, a little further in for tech, or just beside the board for old school.</li>
     <li><b>Stance:</b> start on the tail for a regular trick, on the nose for nollie. Rolling backwards, the tail gives fakie and the nose gives switch.</li>
-    <li><b>Grind:</b> ollie onto a rail, ledge or coping. Flick to switch grinds. Tap anywhere on the board pad (or flick the grind you're already in) to pop off.</li>
+    <li><b>Grind:</b> ollie onto a rail, ledge or coping. Flick on the way down to pick the grind, flick again to switch. Tap anywhere on the board pad (or flick the grind you're already in) to pop off.</li>
     <li><b>Bowls and ramps:</b> hold up to pump, ride up the wall to launch an air, and come in at an angle to carve. Roll over the spine to transfer.</li>
     <li><b>In the air:</b> steer to spin 180s and 360s. Land straight or bail.</li>
     <li><b>Hold the board:</b> grab in the air, manual on the ground, stall at the top of a ramp. Where you hold picks the trick, and sliding a grab tweaks it. The Tricks button lists everything.</li>
@@ -977,7 +977,7 @@ function drawTricks(){const A='→↗↑↖←↙↓↘',el=$('tpanel'),esc=x=>S
     h+=sec(R.name+' flips',where+'. Flick further for the next one.',R.t.map((e,i)=>[A[i],esc(e.l[0].n)+(e.l.length>1?' <small>· '+e.l.slice(1).map(x=>esc(x.n)).join(' · ')+'</small>':'')]))}
   h+=sec('Stance','Every flick and tap starts on the tail or the nose. Riding backwards flips it: the tail is fakie and the nose is switch.',[['Regular','Tail, rolling forwards ×1'],['Nollie','Nose, rolling forwards ×1.3'],['Fakie','Tail, rolling backwards ×1.2'],['Switch','Nose, rolling backwards ×1.4'],['Late','Flip on the way down ×1.2']]);
   h+=sec('Spins','Steer in the air. Right is backside, left is frontside.',[['180','BS 180 · FS 180 · Half Cab from fakie'],['360','BS 360 · FS 360 · Full Cab from fakie'],['540+','Keep steering']]);
-  for(const [k,n] of [['mid','tech zone or beside the board'],['tail','tip of the tail'],['nose','tip of the nose']])h+=sec('Grinds · '+n,k==='mid'?'Land on a rail, ledge or coping for a 50-50, then flick to switch. Where you start the flick picks the grind.':'',Object.entries(GR[k]).map(([i,g])=>[A[i],esc(g.n)]));
+  for(const [k,n] of [['mid','tech zone or beside the board'],['tail','tip of the tail'],['nose','tip of the nose']])h+=sec('Grinds · '+n,k==='mid'?'Flick on the way down onto a rail, ledge or coping to pick the grind you lock into (the pad shows the names), or land for a 50-50; flick again to switch. Where you start the flick picks the grind.':'',Object.entries(GR[k]).map(([i,g])=>[A[i],esc(g.n)]));
   h+=sec('Grabs','Hold the board in the air. Slide your finger to tweak.',Object.entries(GRABS).map(([z,g])=>[Z[z],esc(g[0])+' <small>· '+esc(g[1])+'</small>']));
   h+=sec('Manuals','Hold the board while rolling. Slide up or down to balance.',Object.entries(MANS).map(([z,g])=>[Z[z],esc(g[0])]));
   h+=sec('Lip tricks','Hold the board as you reach the top of a ramp. Let go to drop back in.',Object.entries(LIPS).map(([z,g])=>[Z[z],esc(g[0])]));
@@ -1019,6 +1019,8 @@ function flick(sector,o={}){
   const fam=o.fam||'street',row=o.row||'tail';flashLabel(sector);
   if(P.state==='grind'){const g=GR[row][sector];if(g&&g!==P.grind.g){P.grind.g=g;P.grind.style=g.n;P.grind.hop=1;drawCombo();sfx('lock')}else ollie(o.pop||1,o.end);return}
   if(P.state==='ground')ollie(o.pop||1,o.end);
+  // coming down onto a rail, a flick picks the grind you'll lock into (the pad shows the grind names), like switching once you're on
+  else if(P.state==='air'&&!P.grab&&railAhead()){const g=GR[row][sector];if(g){P.qGrind=g;sfx('flick');return}}
   if(P.state==='air'&&!P.trick&&!P.grab)startTrick(fam,sector,o.lvl||0)}
 function endGrind(){const g=P.grind;if(!g)return;P.grind=null;addChain(g.style,grindPts(g));if(g.time>=3)goal('grind')}
 // grabs: hold the board in the air. 8 spots on the pad; slide the held finger to tweak it into the second grab
@@ -1059,7 +1061,7 @@ function vertLaunch(vy,h){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),n=wallN(P.
     P.speed=Math.hypot(tx,tz);P.fakie=!P.fakie;P.yaw=ny;P.align=angDiff(old,ny+(P.fakie?PI:0));
     if(Math.abs(P.align)>PI/2){P.fakie=!P.fakie;P.align=angDiff(old,ny+(P.fakie?PI:0))}P.pitch=-P.pitch}
   P.vy0=Math.max(1,vy);P.lipY=P.y;P.peak=0;P.popped=false;P.hadTrick=false;P.airT=0}
-function land(){
+function land(){P.qGrind=null;
   const imp=Math.max(0,-P.vy);endGrab();
   if(P.trick){const tp=P.trick.t/P.trick.d.d;if(tp<.4/forgive())return bail('Too late on the flip');
     // a flip caught early: the board and body finish turning over the next instant instead of snapping
@@ -1073,18 +1075,28 @@ function land(){
   {const s=slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)),c=1/Math.sqrt(1+s*s);P.speed=Math.max(1,P.speed*c+P.vy*s*c);P.pitch=Math.atan(s)}
   P.state='ground';P.vy=0;P.gvy=0;P.comp=.13+Math.min(.16,imp*.017);P.landT=0;P.popped=false;P.vert=false;camKick=Math.min(.35,imp*.03);sfx('land',imp);
   const h=holdInfo();if(h&&chain.length){startManual(h.zone);h.t.held=true}else bank()}
+const GR_LAT=.85;
+// the rail, ledge or coping you'll come down on if you keep going (null if none): steps the fall forward up to 0.9 s
+function railAhead(){if(P.state!=='air'||P.vy>3)return null;const dx=Math.sin(P.yaw),dz=Math.cos(P.yaw);
+  for(let k=1;k<=18;k++){const tt=k*.05,x=P.x+dx*P.speed*tt,z=P.z+dz*P.speed*tt,y=P.y+P.vy*tt-G*tt*tt/2;
+    for(const s of segs){const t=(x-s.ax)*s.ux+(z-s.az)*s.uz;if(t<.15||t>s.len-.15)continue;
+      const ox=x-(s.ax+s.ux*t),oz=z-(s.az+s.uz*t);if(ox*ox+oz*oz>GR_LAT*GR_LAT*1.6)continue;
+      const hh=segH(s,t);if(y>hh+.15||y<hh-.6||P.y<hh-.2)continue;if(Math.abs(Math.cos(P.yaw-s.yaw))<.5)continue;return {s,t,tt,ox,oz}}}
+  return null}
 function tryGrind(prevY){
   for(const s of segs){
     const t=((P.x-s.ax)*s.ux+(P.z-s.az)*s.uz);
     if(t<.15||t>s.len-.15)continue;
     const lat=Math.hypot(P.x-(s.ax+s.ux*t),P.z-(s.az+s.uz*t));
-    if(lat>.65)continue;
-    const hh=segH(s,t);if(!(prevY>=hh-.12&&P.y<=hh+.15))continue;
+    if(lat>GR_LAT)continue;
+    const hh=segH(s,t);if(!(prevY>=hh-.2&&P.y<=hh+.15))continue;
     const c=Math.cos(P.yaw-s.yaw);
     if(Math.abs(c)<.5)continue;
-    if(P.trick){if(P.trick.t/P.trick.d.d<.4)continue;finishTrick()}
+    if(P.trick){if(P.trick.t/P.trick.d.d<.4&&!P.qGrind)continue;finishTrick()}
     if(!settleSpin()){P.spin=0}P.align=0;
-    P.state='grind';endGrab();P.grind={s,dist:t,dir:c>0?1:-1,time:0,style:G5050.n,g:G5050,bal:0,bv:0,drift:(Math.random()-.5)*.4};if(s.kind==='handrail')goal('stairs');
+    // the grind you picked on the way in, else a 50-50
+    const g0=P.qGrind||G5050;P.qGrind=null;
+    P.state='grind';endGrab();P.grind={s,dist:t,dir:c>0?1:-1,time:0,style:g0.n,g:g0,bal:0,bv:0,drift:(Math.random()-.5)*.4};if(s.kind==='handrail')goal('stairs');
     P.yaw=c>0?s.yaw:s.yaw+PI;P.speed=Math.max(P.speed*Math.abs(c),5.5);P.y=hh;P.vy=0;P.crouch=.25;drawCombo();sfx('lock');
     return true}
   return false}
@@ -1131,6 +1143,8 @@ function step(dt){
     P.x=nx;P.z=nz;bounds();
     if(P.trick){P.trick.t+=dt;if(P.trick.t>=P.trick.d.d)finishTrick()}
     if(P.grab)P.grab.t+=dt;if(P.vert)P.peak=Math.max(P.peak,P.y-P.lipY);
+    // a gentle pull onto the rail you're coming down on, so the grind you aimed for catches
+    if(P.ahead&&P.vy<0&&P.ahead.tt<.5){const a=P.ahead,k=Math.min(1,dt*5);P.x-=a.ox*k;P.z-=a.oz*k;a.ox*=1-k;a.oz*=1-k}
     if(P.vy<0&&tryGrind(prevY))return;
     if(P.y<=h){P.y=h;land()}
     if(P.vert)P.pitch+=(Math.atan(slopeAt(P.x,P.z,Math.sin(P.yaw),Math.cos(P.yaw)))*Math.min(1,Math.abs(P.vy)/P.vy0)-P.pitch)*Math.min(1,dt*4);
@@ -1326,8 +1340,8 @@ function hudUpdate(dt){
   balEl.className=b===null?(balEl.classList.contains('v')?'v':'h'):(v?'v':'h')+' on'+(Math.abs(b)>.7?' warn':'');
   if(b!==null)balI.style[v?'top':'left']=(50+b*46)+'%';
   let ft=null;for(const t of touches.values())if(!t.left&&!t.held&&!t.fired){ft=t;break}
-  const ht=!started?'':ft&&P.state!=='grind'?stanceFor(ft.end)+' · '+ROWS[ft.fam].name+' · flick further for doubles':P.state==='grind'?'Steer to balance · flick to switch · tap to pop off':P.man?P.man.d[0]+' · slide up/down to balance':P.state==='lip'?P.lip.d[0]+' · let go to drop in':P.state==='air'?(P.grab?(P.grab.tweak?P.grab.tn:P.grab.n+' · slide to tweak'):'Hold to grab'):P.state==='ground'?'Hold: manual, or stall at a lip':'';
-  const gr=P.state==='grind',mk=gr?'g'+(ft?ft.row:'mid'):'f'+(ft?ft.fam:'street');if(mk!==mapKey){mapKey=mk;setMap(gr,mk.slice(1))}
+  const ht=!started?'':ft&&P.state!=='grind'?stanceFor(ft.end)+' · '+ROWS[ft.fam].name+' · flick further for doubles':P.state==='grind'?'Steer to balance · flick to switch · tap to pop off':P.ahead&&!P.grab?(P.qGrind?P.qGrind.n+' · flick to change':'Rail ahead · flick to pick your grind'):P.man?P.man.d[0]+' · slide up/down to balance':P.state==='lip'?P.lip.d[0]+' · let go to drop in':P.state==='air'?(P.grab?(P.grab.tweak?P.grab.tn:P.grab.n+' · slide to tweak'):'Hold to grab'):P.state==='ground'?'Hold: manual, or stall at a lip':'';
+  P.ahead=railAhead();const gr=P.state==='grind'||!!P.ahead&&!P.grab,mk=gr?'g'+(ft?ft.row:'mid'):'f'+(ft?ft.fam:'street');if(mk!==mapKey){mapKey=mk;setMap(gr,mk.slice(1))}
   const z=!ft?'':ft.fam==='old'?'o'+ft.end[0]:ft.end[0]+(ft.fam==='tech'?'i':'t');if(z!==zoneTxt){zoneTxt=z;deckEl.dataset.z=z}
   const sn=P.fakie?'f':'r';if(sn!==stanceTxt){stanceTxt=sn;stN.textContent=P.fakie?'switch':'nollie';stT.textContent=P.fakie?'fakie':'regular'}
   if(ht!==hintTxt){hintTxt=ht;hintEl.textContent=ht}
